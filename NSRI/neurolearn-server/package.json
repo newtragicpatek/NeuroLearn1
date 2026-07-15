@@ -1,0 +1,14 @@
+{
+  "name": "neurolearn-server",
+  "version": "1.0.0",
+  "description": "NeuroLearn full-stack — Node HTTP + SQLite backend for the study platform",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {}
+}

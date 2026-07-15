@@ -1,0 +1,2329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NeuroLearn — Study with the Science of Memory</title>
+<meta name="description" content="NeuroLearn is an interactive study platform that combines active retrieval, spaced review, corrective feedback, and confidence tracking into one research-informed study workflow." />
+<style>
+:root{
+  --brand:#2563eb; --brand-600:#2563eb; --brand-700:#1d4ed8; --brand-50:#eff6ff; --brand-100:#dbeafe;
+  --ink:#0f172a; --ink-2:#334155; --muted:#64748b; --muted-2:#94a3b8;
+  --bg:#f6f8fc; --bg-2:#eef2f8; --card:#ffffff; --line:#e6ebf2; --line-2:#eef2f7;
+  --green:#16a34a; --green-bg:#ecfdf3; --green-line:#c7f0d6;
+  --amber:#d97706; --amber-bg:#fff7ed; --amber-line:#fde3c2;
+  --red:#dc2626; --red-bg:#fef2f2; --red-line:#f7cccc;
+  --purple:#7c3aed; --purple-bg:#f5f1ff; --purple-line:#e2d7fb;
+  --slate-bg:#f1f5f9;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.05);
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px -12px rgba(15,23,42,.12);
+  --shadow-lg:0 12px 40px -12px rgba(15,23,42,.22);
+  --radius:16px; --radius-sm:10px; --radius-lg:22px;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans); color:var(--ink); background:var(--bg);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  font-size:15px; line-height:1.5;
+}
+h1,h2,h3,h4,p{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+img,svg{display:block}
+svg[stroke]{width:16px;height:16px}
+:focus-visible{outline:3px solid rgba(37,99,235,.45); outline-offset:2px; border-radius:6px}
+.reduce-motion *{transition:none !important; animation:none !important}
+@media (prefers-reduced-motion:reduce){*{transition:none !important; animation:none !important}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#d3dbe6;border-radius:20px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#b9c4d3;background-clip:content-box}
+
+/* ---------- generic ---------- */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:11px;
+  padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s ease;white-space:nowrap;background:none}
+.btn svg{width:17px;height:17px;flex:none}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 1px 2px rgba(37,99,235,.35),0 6px 16px -8px rgba(37,99,235,.5)}
+.btn-primary:hover{background:var(--brand-700);transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0)}
+.btn-ghost{background:#fff;color:var(--ink-2);border-color:var(--line)}
+.btn-ghost:hover{background:var(--bg);border-color:#d4dce8}
+.btn-soft{background:var(--brand-50);color:var(--brand-700);border-color:var(--brand-100)}
+.btn-soft:hover{background:var(--brand-100)}
+.btn-danger{background:#fff;color:var(--red);border-color:var(--red-line)}
+.btn-danger:hover{background:var(--red-bg)}
+.btn-lg{padding:13px 22px;font-size:15px;border-radius:13px}
+.btn-sm{padding:7px 12px;font-size:13px;border-radius:9px}
+.btn-block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.card-pad{padding:20px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink-2)}
+.chip svg{width:13px;height:13px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;letter-spacing:.01em;padding:3px 9px;border-radius:7px}
+.tag svg{width:12px;height:12px}
+.tag-blue{background:var(--brand-50);color:var(--brand-700)}
+.tag-green{background:var(--green-bg);color:var(--green)}
+.tag-amber{background:var(--amber-bg);color:var(--amber)}
+.tag-red{background:var(--red-bg);color:var(--red)}
+.tag-purple{background:var(--purple-bg);color:var(--purple)}
+.tag-slate{background:var(--slate-bg);color:var(--ink-2)}
+.muted{color:var(--muted)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--brand-700)}
+.divider{height:1px;background:var(--line-2);border:0;margin:0}
+
+/* ---------- app frame ---------- */
+#app{min-height:100vh}
+.app-shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:18px 14px;gap:4px;z-index:30}
+.brand{display:flex;align-items:center;gap:11px;padding:8px 8px 16px 8px;cursor:pointer}
+.brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(150deg,#3b82f6,#1d4ed8);
+  display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px -6px rgba(37,99,235,.6);flex:none}
+.brand-mark svg{width:21px;height:21px}
+.brand-name{font-weight:800;font-size:17px;letter-spacing:-.02em}
+.brand-sub{font-size:11px;color:var(--muted);font-weight:600;margin-top:-2px}
+.nav-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);padding:14px 10px 6px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:11px;color:var(--ink-2);
+  font-weight:600;font-size:14px;cursor:pointer;transition:all .13s ease;border:1px solid transparent;position:relative}
+.nav-item svg{width:19px;height:19px;flex:none;color:var(--muted)}
+.nav-item:hover{background:var(--bg)}
+.nav-item.active{background:var(--brand-50);color:var(--brand-700);border-color:var(--brand-100)}
+.nav-item.active svg{color:var(--brand)}
+.nav-item .nav-badge{margin-left:auto;font-size:11px;font-weight:800;background:var(--brand);color:#fff;
+  min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:grid;place-items:center}
+.nav-item.active .nav-badge{background:var(--brand)}
+.sidebar-foot{margin-top:auto;padding:12px 6px 4px}
+.study-cta{display:flex;flex-direction:column;gap:8px;background:linear-gradient(160deg,#eff6ff,#e0edff);
+  border:1px solid var(--brand-100);border-radius:14px;padding:14px}
+.study-cta .t{font-weight:700;font-size:13px;color:var(--brand-700)}
+.study-cta .d{font-size:12px;color:#5b7bb5;line-height:1.4}
+
+.main{display:flex;flex-direction:column;min-width:0}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;
+  padding:14px 26px;background:rgba(246,248,252,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .page-title{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.topbar .page-sub{font-size:12.5px;color:var(--muted);font-weight:500}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.stat-pill{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:7px 12px}
+.stat-pill svg{width:16px;height:16px}
+.stat-pill .v{font-weight:800;font-size:14px}
+.stat-pill .l{font-size:11px;color:var(--muted);font-weight:600}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink-2);position:relative}
+.icon-btn:hover{background:var(--bg)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid #fff}
+.avatar{width:38px;height:38px;border-radius:11px;background:linear-gradient(150deg,#6366f1,#2563eb);color:#fff;
+  display:grid;place-items:center;font-weight:800;font-size:14px;cursor:pointer;flex:none}
+.hamburger{display:none}
+.sidebar-scrim{display:none}
+
+.content{padding:24px 26px 40px;max-width:1240px;width:100%;margin:0 auto}
+.page-head{margin-bottom:20px}
+.page-head h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.page-head p{color:var(--muted);font-size:14px;margin-top:4px}
+
+/* grids */
+.grid{display:grid;gap:16px}
+.g-2{grid-template-columns:repeat(2,1fr)}
+.g-3{grid-template-columns:repeat(3,1fr)}
+.g-4{grid-template-columns:repeat(4,1fr)}
+.g-6{grid-template-columns:repeat(6,1fr)}
+.col-span-2{grid-column:span 2}
+.dash-main{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:16px}
+
+/* metric card */
+.metric{padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.metric .m-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.metric .m-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.metric .m-ico svg{width:18px;height:18px}
+.metric .m-val{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.metric .m-lab{font-size:12.5px;color:var(--muted);font-weight:600}
+.metric .m-trend{font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.ic-blue{background:var(--brand-50);color:var(--brand)}
+.ic-green{background:var(--green-bg);color:var(--green)}
+.ic-amber{background:var(--amber-bg);color:var(--amber)}
+.ic-red{background:var(--red-bg);color:var(--red)}
+.ic-purple{background:var(--purple-bg);color:var(--purple)}
+.ic-slate{background:var(--slate-bg);color:var(--ink-2)}
+
+.card-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.card-title svg{width:17px;height:17px;color:var(--muted)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line-2)}
+.card-body{padding:16px 18px}
+.card-body.tight{padding:8px 10px}
+
+/* priority + status badges */
+.pbadge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid}
+.pbadge svg{width:12px;height:12px}
+.p-highest{background:var(--red-bg);color:#b42318;border-color:var(--red-line)}
+.p-high{background:#fff1e9;color:#c2410c;border-color:#fbd6bf}
+.p-mediumhigh{background:var(--amber-bg);color:#b45309;border-color:var(--amber-line)}
+.p-medium{background:var(--brand-50);color:var(--brand-700);border-color:var(--brand-100)}
+.p-low{background:var(--green-bg);color:#15803d;border-color:var(--green-line)}
+
+/* review / list items */
+.ritem{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:#fff;transition:all .13s ease}
+.ritem:hover{border-color:#d4dce8;box-shadow:var(--shadow-sm)}
+.ritem.overdue{border-left:3px solid var(--red)}
+.ritem .r-main{min-width:0;flex:1}
+.ritem .r-topic{font-weight:700;font-size:14px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ritem .r-meta{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:6px;font-size:12px;color:var(--muted);align-items:center}
+.ritem .r-meta b{color:var(--ink-2);font-weight:700}
+.meta-dot{width:4px;height:4px;border-radius:50%;background:var(--muted-2)}
+.list-flush{display:flex;flex-direction:column;gap:10px}
+
+/* progress bars */
+.bar{height:8px;border-radius:999px;background:var(--slate-bg);overflow:hidden}
+.bar>span{display:block;height:100%;border-radius:999px;background:var(--brand);transition:width .5s ease}
+.mini-bar{height:6px;border-radius:999px;background:var(--slate-bg);overflow:hidden;min-width:60px}
+.mini-bar>span{display:block;height:100%;border-radius:999px}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:12px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+table.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line)}
+table.tbl td{padding:12px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+table.tbl tr:last-child td{border-bottom:0}
+table.tbl tr:hover td{background:var(--bg)}
+.cell-strong{font-weight:700}
+
+/* insights */
+.insight{display:flex;gap:12px;padding:13px 14px;border-radius:12px;border:1px solid var(--line-2);background:#fff}
+.insight .i-ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none}
+.insight .i-ico svg{width:16px;height:16px}
+.insight .i-txt{font-size:13.5px;color:var(--ink-2);line-height:1.45}
+.insight .i-txt b{color:var(--ink);font-weight:700}
+
+/* empty state */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:40px 20px;color:var(--muted)}
+.empty .e-ico{width:52px;height:52px;border-radius:15px;background:var(--slate-bg);display:grid;place-items:center;color:var(--muted-2)}
+.empty .e-ico svg{width:24px;height:24px}
+.empty h4{font-size:15px;color:var(--ink-2);font-weight:700}
+.empty p{font-size:13px;max-width:320px}
+
+/* ---------- landing ---------- */
+.landing{background:var(--bg)}
+.lnav{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:16px;padding:16px 32px;
+  background:rgba(246,248,252,.85);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.lnav .brand{padding:0;cursor:default}
+.lnav-links{margin-left:auto;display:flex;align-items:center;gap:8px}
+.lnav-links a{padding:8px 12px;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.lnav-links a:hover{background:#fff}
+.lwrap{max-width:1140px;margin:0 auto;padding:0 32px}
+.hero{padding:70px 0 40px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;color:var(--ink-2);box-shadow:var(--shadow-sm)}
+.hero-badge b{color:var(--brand-700)}
+.hero h1{font-size:52px;line-height:1.05;letter-spacing:-.035em;font-weight:800;margin:22px 0 0}
+.hero h1 .grad{background:linear-gradient(120deg,#2563eb,#4f46e5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:17.5px;color:var(--ink-2);line-height:1.55;margin-top:20px;max-width:520px}
+.hero-actions{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.hero-trust{display:flex;gap:22px;margin-top:30px;flex-wrap:wrap}
+.hero-trust .ti{display:flex;flex-direction:column}
+.hero-trust .ti b{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.hero-trust .ti span{font-size:12.5px;color:var(--muted);font-weight:600}
+.hero-visual{position:relative}
+.section{padding:56px 0}
+.section-head{text-align:center;max-width:640px;margin:0 auto 40px}
+.section-head h2{font-size:32px;font-weight:800;letter-spacing:-.03em;margin-top:10px}
+.section-head p{font-size:16px;color:var(--muted);margin-top:12px;line-height:1.55}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature{padding:24px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm);transition:all .18s ease}
+.feature:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.feature .f-ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:16px}
+.feature .f-ico svg{width:23px;height:23px}
+.feature h3{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.feature p{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.55}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;position:relative}
+.step{text-align:center;padding:22px 14px;background:#fff;border:1px solid var(--line);border-radius:16px;position:relative;z-index:2}
+.step .s-num{width:38px;height:38px;border-radius:11px;background:var(--brand-50);color:var(--brand-700);
+  font-weight:800;display:grid;place-items:center;margin:0 auto 12px;border:1px solid var(--brand-100)}
+.step h4{font-size:15px;font-weight:800}
+.step p{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+.science-band{background:linear-gradient(150deg,#0f2a5e,#1e3a8a);border-radius:26px;padding:44px;color:#fff;position:relative;overflow:hidden}
+.science-band h2{font-size:28px;font-weight:800;letter-spacing:-.02em;position:relative}
+.science-band p{color:#c5d5f5;font-size:15px;margin-top:12px;max-width:560px;line-height:1.6;position:relative}
+.science-pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative}
+.science-pills .sp{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#eaf1ff;
+  padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600}
+.preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.mockup{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);transition:transform .18s ease}
+.mockup:hover{transform:translateY(-3px)}
+.mockup .mk-bar{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line-2);background:var(--bg)}
+.mockup .mk-bar i{width:10px;height:10px;border-radius:50%;background:#dbe2ec;display:block}
+.mockup .mk-body{padding:16px}
+.mk-label{text-align:center;padding:14px;font-size:13px;font-weight:700;color:var(--ink-2)}
+.cta-band{text-align:center;background:#fff;border:1px solid var(--line);border-radius:24px;padding:52px 32px;box-shadow:var(--shadow)}
+.cta-band h2{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.cta-band p{color:var(--muted);font-size:16px;margin-top:12px;max-width:480px;margin-left:auto;margin-right:auto}
+.lfoot{border-top:1px solid var(--line);padding:28px 32px;color:var(--muted);font-size:13px}
+.lfoot .lwrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+
+/* mini mock elements */
+.mm-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px}
+.mm-q{font-size:12.5px;font-weight:700;color:var(--ink);margin:8px 0 10px;line-height:1.4}
+.mm-opt{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11px;color:var(--ink-2);margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.mm-opt.sel{border-color:var(--brand);background:var(--brand-50)}
+.mm-dot{width:12px;height:12px;border-radius:50%;border:1.5px solid #c7d0dd;flex:none}
+.mm-opt.sel .mm-dot{border-color:var(--brand);background:var(--brand);box-shadow:inset 0 0 0 2.5px #fff}
+
+/* confidence selector */
+.conf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+.conf-opt{border:1.5px solid var(--line);border-radius:15px;padding:18px 16px;cursor:pointer;text-align:left;
+  background:#fff;transition:all .14s ease;display:flex;flex-direction:column;gap:6px}
+.conf-opt:hover{border-color:var(--purple-line);background:var(--purple-bg)}
+.conf-opt .c-ico{width:38px;height:38px;border-radius:11px;background:var(--purple-bg);color:var(--purple);display:grid;place-items:center;margin-bottom:6px}
+.conf-opt .c-ico svg{width:20px;height:20px}
+.conf-opt .c-t{font-weight:800;font-size:15px}
+.conf-opt .c-d{font-size:12.5px;color:var(--muted);line-height:1.4}
+.conf-opt.selected{border-color:var(--purple);background:var(--purple-bg);box-shadow:0 0 0 3px rgba(124,58,237,.14)}
+.conf-opt.selected .c-ico{background:var(--purple);color:#fff}
+
+/* study */
+.study-wrap{max-width:760px;margin:0 auto}
+.study-progress{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.study-progress .bar{flex:1}
+.study-progress .sp-count{font-size:13px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:30px 30px 26px}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.qtext{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.32;margin-bottom:6px}
+.qhint{font-size:13px;color:var(--muted);margin-bottom:22px}
+.opt{display:flex;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:14px;padding:15px 16px;
+  cursor:pointer;transition:all .13s ease;margin-bottom:11px;background:#fff}
+.opt:hover{border-color:#c7d5ee;background:var(--brand-50)}
+.opt .o-key{width:30px;height:30px;border-radius:9px;background:var(--slate-bg);color:var(--ink-2);font-weight:800;
+  font-size:14px;display:grid;place-items:center;flex:none;transition:all .13s}
+.opt .o-txt{font-size:15px;font-weight:500;color:var(--ink)}
+.opt.selected{border-color:var(--brand);background:var(--brand-50);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.opt.selected .o-key{background:var(--brand);color:#fff}
+.opt.correct{border-color:var(--green);background:var(--green-bg)}
+.opt.correct .o-key{background:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--red-bg)}
+.opt.wrong .o-key{background:var(--red);color:#fff}
+.opt.disabled{cursor:default;pointer-events:none}
+.opt .o-mark{margin-left:auto;flex:none}
+.opt .o-mark svg{width:20px;height:20px}
+.answerbox{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:15px 16px;font-size:15px;
+  font-family:inherit;resize:vertical;min-height:110px;color:var(--ink);background:#fff;transition:border .13s}
+.answerbox:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.study-foot{display:flex;align-items:center;gap:12px;margin-top:24px}
+.study-foot .spacer{flex:1}
+
+/* feedback */
+.fb-banner{display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:16px;margin-bottom:20px}
+.fb-banner .fb-ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none}
+.fb-banner .fb-ico svg{width:24px;height:24px}
+.fb-banner .fb-t{font-size:18px;font-weight:800;letter-spacing:-.01em}
+.fb-banner .fb-s{font-size:13px;font-weight:600;opacity:.9}
+.fb-correct{background:var(--green-bg);border:1px solid var(--green-line);color:#15803d}
+.fb-correct .fb-ico{background:var(--green);color:#fff}
+.fb-wrong{background:var(--red-bg);border:1px solid var(--red-line);color:#b42318}
+.fb-wrong .fb-ico{background:var(--red);color:#fff}
+.fb-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.fb-cell{border:1px solid var(--line);border-radius:13px;padding:13px 15px}
+.fb-cell .fb-lab{font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--muted);margin-bottom:5px}
+.fb-cell .fb-v{font-size:14.5px;font-weight:600;color:var(--ink)}
+.fb-cell.good{background:var(--green-bg);border-color:var(--green-line)}
+.fb-cell.bad{background:var(--red-bg);border-color:var(--red-line)}
+.explain{background:var(--brand-50);border:1px solid var(--brand-100);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.explain .ex-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;color:var(--brand-700);margin-bottom:6px}
+.explain .ex-h svg{width:16px;height:16px}
+.explain p{font-size:14px;color:var(--ink-2);line-height:1.55}
+.reco{border:1px solid var(--line);border-radius:15px;overflow:hidden;margin-bottom:16px}
+.reco .reco-top{display:flex;align-items:center;gap:12px;padding:15px 18px;background:var(--bg)}
+.reco .reco-body{padding:15px 18px}
+.reco .reco-interp{font-size:15px;font-weight:700;margin-bottom:8px}
+.reco .reco-reason{font-size:13.5px;color:var(--ink-2);line-height:1.55}
+.reco .reco-grid{display:flex;gap:22px;margin-top:14px;flex-wrap:wrap}
+.reco .rg{display:flex;flex-direction:column;gap:3px}
+.reco .rg .l{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.reco .rg .v{font-size:14px;font-weight:800}
+
+/* matrix */
+.matrix{display:grid;grid-template-columns:auto 1fr 1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.matrix .mh{padding:11px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);background:var(--bg);text-align:center;border-bottom:1px solid var(--line);border-left:1px solid var(--line-2)}
+.matrix .rl{display:grid;place-items:center;padding:11px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);background:var(--bg);border-top:1px solid var(--line-2);writing-mode:vertical-rl;transform:rotate(180deg)}
+.matrix .mcell{padding:16px;border-top:1px solid var(--line-2);border-left:1px solid var(--line-2);display:flex;flex-direction:column;gap:3px}
+.matrix .mcell .mc-n{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.matrix .mcell .mc-l{font-size:12px;font-weight:700}
+.matrix .mcell .mc-d{font-size:11.5px;color:var(--muted);line-height:1.35}
+.mc-green{background:var(--green-bg)} .mc-green .mc-n,.mc-green .mc-l{color:#15803d}
+.mc-purple{background:var(--purple-bg)} .mc-purple .mc-n,.mc-purple .mc-l{color:var(--purple)}
+.mc-amber{background:var(--amber-bg)} .mc-amber .mc-n,.mc-amber .mc-l{color:var(--amber)}
+.mc-red{background:var(--red-bg)} .mc-red .mc-n,.mc-red .mc-l{color:#b42318}
+
+/* segmented / filters */
+.seg{display:inline-flex;gap:4px;background:var(--slate-bg);padding:4px;border-radius:12px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:7px 13px;border-radius:9px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;transition:all .12s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:#fff;color:var(--brand-700);box-shadow:var(--shadow-sm)}
+.filter-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fchip{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .12s;display:inline-flex;align-items:center;gap:6px}
+.fchip:hover{border-color:#c7d5ee}
+.fchip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.fchip .fc-n{background:rgba(255,255,255,.25);border-radius:999px;padding:0 6px;font-size:11px}
+.fchip:not(.on) .fc-n{background:var(--slate-bg);color:var(--muted)}
+select.sel{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;font-family:inherit}
+select.sel:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+
+/* research cards */
+.rc{padding:24px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.rc .rc-ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:14px}
+.rc .rc-ico svg{width:23px;height:23px}
+.rc h3{font-size:18px;font-weight:800;letter-spacing:-.01em}
+.rc .rc-tag{font-size:12px;color:var(--brand-700);font-weight:700;margin-top:2px}
+.rc p{font-size:14px;color:var(--ink-2);line-height:1.6;margin-top:12px}
+.rc .rc-stat{margin-top:14px;background:var(--brand-50);border:1px solid var(--brand-100);border-radius:12px;padding:13px 15px}
+.rc .rc-stat .n{font-size:20px;font-weight:800;color:var(--brand-700)}
+.rc .rc-stat .d{font-size:12.5px;color:var(--ink-2);margin-top:2px;line-height:1.45}
+.applied{margin-top:14px;display:flex;gap:9px;align-items:flex-start;background:var(--bg);border-radius:11px;padding:11px 13px}
+.applied svg{width:16px;height:16px;color:var(--brand);flex:none;margin-top:1px}
+.applied span{font-size:12.5px;color:var(--ink-2);line-height:1.45}
+.applied b{color:var(--ink)}
+
+/* settings */
+.set-row{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line-2)}
+.set-row:last-child{border-bottom:0}
+.set-row .s-info{flex:1;min-width:0}
+.set-row .s-info h4{font-size:14.5px;font-weight:700}
+.set-row .s-info p{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.switch{width:46px;height:27px;border-radius:999px;background:#cbd5e1;position:relative;cursor:pointer;transition:background .16s;border:0;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .16s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on{background:var(--brand)}
+.switch.on::after{transform:translateX(19px)}
+
+/* toast */
+.toast-wrap{position:fixed;bottom:22px;right:22px;z-index:200;display:flex;flex-direction:column;gap:10px;max-width:340px}
+.toast{display:flex;align-items:flex-start;gap:11px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--brand);
+  border-radius:12px;padding:13px 15px;box-shadow:var(--shadow-lg);animation:toastIn .28s ease}
+.toast.t-green{border-left-color:var(--green)} .toast.t-amber{border-left-color:var(--amber)}
+.toast.t-red{border-left-color:var(--red)} .toast.t-purple{border-left-color:var(--purple)}
+.toast .ti{flex:none;margin-top:1px} .toast .ti svg{width:18px;height:18px}
+.toast .tt{font-size:13.5px;font-weight:700;color:var(--ink)} .toast .td{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+
+/* modal */
+.modal-back{position:fixed;inset:0;background:rgba(15,23,42,.42);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);z-index:150;display:grid;place-items:center;padding:20px;animation:fadeIn .16s ease}
+.modal{background:#fff;border-radius:20px;box-shadow:var(--shadow-lg);max-width:440px;width:100%;padding:26px;animation:modalIn .2s ease}
+.modal .m-ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px}
+.modal .m-ico svg{width:24px;height:24px}
+.modal h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.modal p{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.55}
+.modal-actions{display:flex;gap:10px;margin-top:22px;justify-content:flex-end}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
+
+/* fade page */
+.fade-in{animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* charts */
+.chart-svg{width:100%;height:auto;overflow:visible}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+.legend .lg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
+.legend .lg i{width:11px;height:11px;border-radius:3px;display:block}
+
+/* calendar strip */
+.cal-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal-day{border:1px solid var(--line);border-radius:11px;padding:10px 6px;text-align:center;background:#fff}
+.cal-day .cd-dow{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.cal-day .cd-num{font-size:17px;font-weight:800;margin-top:3px}
+.cal-day .cd-count{margin-top:6px;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;display:inline-block}
+.cal-day.today{border-color:var(--brand);background:var(--brand-50)}
+.cal-day.today .cd-num{color:var(--brand-700)}
+
+/* subject list */
+.subj-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-2)}
+.subj-row:last-child{border-bottom:0}
+.subj-row .s-name{font-weight:700;font-size:14px;min-width:130px}
+.subj-row .s-bar{flex:1}
+.subj-row .s-pct{font-weight:800;font-size:14px;min-width:44px;text-align:right}
+
+/* bottom nav (mobile) */
+.bottomnav{display:none}
+
+/* responsive */
+@media (max-width:1080px){
+  .dash-main{grid-template-columns:1fr}
+  .g-6{grid-template-columns:repeat(3,1fr)}
+  .hero{grid-template-columns:1fr;gap:32px;padding:48px 0 24px}
+  .hero h1{font-size:42px}
+  .feature-grid,.preview-grid{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:860px){
+  .app-shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;width:270px;transform:translateX(-100%);transition:transform .22s ease;box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:none}
+  .sidebar-scrim{display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:29}
+  .sidebar-scrim.show{display:block}
+  .hamburger{display:grid}
+  .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:35;background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 6px 10px;justify-content:space-around}
+  .bottomnav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--muted);padding:4px 8px;border-radius:10px;cursor:pointer;flex:1;min-width:0}
+  .bottomnav a svg{width:21px;height:21px}
+  .bottomnav a.active{color:var(--brand-700)}
+  .content{padding:18px 16px 90px}
+  .topbar{padding:12px 16px}
+  .g-2,.g-3,.g-4{grid-template-columns:1fr}
+  .g-6{grid-template-columns:repeat(2,1fr)}
+  .feature-grid,.preview-grid,.steps{grid-template-columns:1fr}
+  .fb-row{grid-template-columns:1fr}
+  .conf-grid{grid-template-columns:1fr}
+  .lwrap,.lnav{padding-left:18px;padding-right:18px}
+  .science-band{padding:28px}
+  .dash-main .stat-pill.hide-sm{display:none}
+  .topbar-right .stat-pill{display:none}
+  .topbar-right .stat-pill.keep{display:flex}
+  .hero-actions .btn{flex:1}
+}
+@media (max-width:520px){
+  .hero h1{font-size:34px}
+  .qcard{padding:22px 18px}
+  .qtext{font-size:19px}
+  .matrix{grid-template-columns:auto 1fr 1fr}
+  .g-6{grid-template-columns:1fr 1fr}
+  .cal-strip{grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal-day{padding:7px 2px}
+  .cal-day .cd-num{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="false"></div>
+<div id="modalRoot"></div>
+<script>
+"use strict";
+/* ============================================================
+   NeuroLearn — core data, review engine, metrics, charts
+   ============================================================ */
+
+/* ---------- icons (Lucide-style, inline) ---------- */
+var IP = {
+  brain:'<path d="M12 5a3 3 0 1 0-5.997.142 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.142 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+  cap:'<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1 2.5 3 6 3s6-2 6-3v-5"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>',
+  listChecks:'<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+  chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="13" y="6" width="3" height="11" rx="1"/><rect x="18" y="13" width="0.1" height="4"/>',
+  flask:'<path d="M9 3h6"/><path d="M10 3v6.5L4.5 18a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9.5V3"/><path d="M7.5 14h9"/>',
+  settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/>',
+  play:'<polygon points="6 3 20 12 6 21 6 3"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  chevRight:'<path d="m9 18 6-6-6-6"/>',
+  arrowRight:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  arrowLeft:'<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  trendUp:'<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+  trendDown:'<path d="M16 17h6v-6"/><path d="m22 17-8.5-8.5-5 5L2 7"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  calendar:'<path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/>',
+  calCheck:'<path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+  zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  award:'<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
+  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  sparkles:'<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+  refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
+  bell:'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  menu:'<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
+  bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  eye:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff:'<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+  gauge:'<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+  layers:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+  repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  checkCircle:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  xCircle:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  percent:'<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  activity:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+  pencil:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  filter:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  compass:'<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+  layoutList:'<rect x="3" y="4" width="6" height="6" rx="1"/><rect x="3" y="14" width="6" height="6" rx="1"/><path d="M13 5h8"/><path d="M13 9h5"/><path d="M13 15h8"/><path d="M13 19h5"/>',
+  microscope:'<path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>',
+  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  atom:'<circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/>',
+  spread:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/>',
+  dumbbell:'<path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/>',
+  clipboard:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+  route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>'
+};
+function icon(name, cls){
+  var p = IP[name] || IP.info;
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'+(cls?' class="'+cls+'"':'')+' aria-hidden="true">'+p+'</svg>';
+}
+
+/* ---------- date helpers ---------- */
+function startOfDay(d){ var x=new Date(d); x.setHours(0,0,0,0); return x; }
+var TODAY = startOfDay(new Date());
+function iso(d){ d=startOfDay(d); var m=d.getMonth()+1,day=d.getDate(); return d.getFullYear()+'-'+(m<10?'0'+m:m)+'-'+(day<10?'0'+day:day); }
+function parseISO(s){ var p=s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function addDays(d,n){ var x=startOfDay(d); x.setDate(x.getDate()+n); return x; }
+function daysBetween(a,b){ return Math.round((startOfDay(b)-startOfDay(a))/86400000); }
+function fmtDate(isoStr){ var d=parseISO(isoStr); return d.toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+function relDue(isoStr){
+  var n = daysBetween(TODAY, parseISO(isoStr));
+  if(n<0) return {text:(-n===1?'Overdue by 1 day':'Overdue by '+(-n)+' days'), state:'overdue', n:n};
+  if(n===0) return {text:'Due today', state:'today', n:0};
+  if(n===1) return {text:'Due tomorrow', state:'soon', n:1};
+  return {text:'Due in '+n+' days', state:'later', n:n};
+}
+function relPast(isoStr){
+  var n = daysBetween(parseISO(isoStr), TODAY);
+  if(n<=0) return 'Today';
+  if(n===1) return 'Yesterday';
+  if(n<7) return n+' days ago';
+  if(n<14) return 'Last week';
+  return Math.floor(n/7)+' weeks ago';
+}
+
+/* ---------- review engine ---------- */
+var PRIORITIES = ['Highest','High','Medium-high','Medium','Low'];
+var PRIORITY_META = {
+  'Highest':    {order:0, cls:'p-highest',    icon:'alert',    color:'red',    interval:0, blurb:'Answered incorrectly with high confidence — a likely misconception that needs attention first.'},
+  'High':       {order:1, cls:'p-high',       icon:'flame',    color:'amber',  interval:1, blurb:'Recent errors or gaps — bring this back very soon.'},
+  'Medium-high':{order:2, cls:'p-mediumhigh', icon:'trendUp',  color:'amber',  interval:2, blurb:'Correct but shaky, or recovering — worth another look soon.'},
+  'Medium':     {order:3, cls:'p-medium',     icon:'target',   color:'blue',   interval:4, blurb:'Moderately known — review at a comfortable spacing.'},
+  'Low':        {order:4, cls:'p-low',        icon:'shield',   color:'green',  interval:7, blurb:'Looks secure — returns after a longer interval to stay fresh.'}
+};
+function pOrder(name){ return PRIORITY_META[name] ? PRIORITY_META[name].order : 3; }
+var CONF_LABEL = {low:'Low', medium:'Medium', high:'High'};
+var BASE_RULES = {
+  'correct-high':    {priority:'Low',         interval:7, interp:'Knowledge appears secure.'},
+  'correct-medium':  {priority:'Medium',      interval:4, interp:'You recalled the answer, but some uncertainty remains.'},
+  'correct-low':     {priority:'Medium-high', interval:2, interp:'You answered correctly, but your confidence suggests the knowledge may still be fragile.'},
+  'incorrect-low':   {priority:'High',        interval:1, interp:'You recognized that you were uncertain.'},
+  'incorrect-medium':{priority:'High',        interval:1, interp:'This concept needs more practice.'},
+  'incorrect-high':  {priority:'Highest',     interval:0, interp:'Possible misconception.'}
+};
+function intervalText(iv){ return iv===0 ? 'Today or next session' : (iv===1 ? 'in 1 day' : 'in '+iv+' days'); }
+
+/* applies an attempt to an item (mutates), returns feedback object */
+function scheduleReview(item, correct, confidence, dateISO, sessionId){
+  var hist = item.history || [];
+  var combo = (correct?'correct':'incorrect')+'-'+confidence;
+  var base = BASE_RULES[combo];
+  var priority = base.priority, interval = base.interval, interp = base.interp;
+  var reason = '', mastered = item.mastered || false, misconception = false;
+  var prevPriority = item.priority || 'Medium';
+  var attempted = (item.attempts||0) > 0;
+
+  if(correct){
+    // consecutive correct incl. this attempt
+    var cc = 1; for(var i=hist.length-1;i>=0 && hist[i].correct;i--) cc++;
+    var prevHigh = hist.length && hist[hist.length-1].confidence==='high' && hist[hist.length-1].correct;
+    if(confidence==='high' && cc>=2 && prevHigh){
+      priority='Low'; interval=14; interp='Knowledge appears secure and stable.'; mastered=true;
+      reason='Two correct, high-confidence reviews in a row — this concept looks well established, so it returns after a longer interval of about 14 days.';
+    } else {
+      if(attempted && pOrder(prevPriority) < pOrder(priority)){
+        // ease gradually, not straight to Low
+        var easedIdx = Math.min(pOrder(priority), pOrder(prevPriority)+1);
+        priority = PRIORITIES[easedIdx];
+        interval = PRIORITY_META[priority].interval;
+        reason = 'You got this right after earlier difficulty, so its priority is easing gradually to '+priority.toLowerCase()+' rather than dropping all at once. Next review '+intervalText(interval)+'.';
+      } else {
+        mastered = false;
+        if(confidence==='high') reason='You answered correctly with high confidence, so this knowledge looks secure. It returns '+intervalText(interval)+' to keep it fresh.';
+        else if(confidence==='medium') reason='Correct, but with some uncertainty. It comes back '+intervalText(interval)+' at a moderate spacing.';
+        else reason='Correct, but low confidence suggests the memory is still fragile, so it returns sooner — '+intervalText(interval)+'.';
+      }
+    }
+  } else {
+    mastered = false;
+    // consecutive incorrect incl. this attempt
+    var ci = 1; for(var j=hist.length-1;j>=0 && !hist[j].correct;j--) ci++;
+    if(confidence==='high'){
+      priority='Highest'; interval=0; misconception=true;
+      reason='A confident answer that turned out incorrect points to a possible misconception. This concept is prioritised to return today or in your next session so it can be corrected.';
+    } else {
+      if(attempted && ci>=2){
+        // repeated errors keep/increase urgency
+        var newIdx = Math.min(pOrder(prevPriority), pOrder(priority));
+        newIdx = Math.max(0, newIdx-1);
+        priority = PRIORITIES[newIdx];
+        interval = PRIORITY_META[priority].interval;
+        reason='This concept has been missed more than once, so its priority is raised and it returns '+intervalText(interval)+' for extra practice.';
+      } else {
+        reason = confidence==='low'
+          ? 'You recognised you were unsure and it was incorrect — review the explanation and revisit it soon ('+intervalText(interval)+').'
+          : 'This concept needs more practice, so it comes back soon ('+intervalText(interval)+').';
+      }
+    }
+  }
+
+  var nextReviewISO = iso(addDays(parseISO(dateISO), interval));
+  hist.push({date:dateISO, correct:correct, confidence:confidence, sessionId:sessionId||null});
+  item.history = hist;
+  item.attempts = (item.attempts||0)+1;
+  item.latestResult = correct;
+  item.latestConfidence = confidence;
+  item.priority = priority;
+  item.nextReview = nextReviewISO;
+  item.lastReviewed = dateISO;
+  item.mastered = mastered;
+  item.misconception = misconception;
+
+  return {correct:correct, confidence:confidence, priority:priority, interval:interval,
+    intervalText:intervalText(interval), interp:interp, reason:reason,
+    nextReviewISO:nextReviewISO, misconception:misconception, mastered:mastered};
+}
+
+/* short interpretation for activity feeds (no mutation) */
+function quickInterp(correct, confidence){
+  return BASE_RULES[(correct?'correct':'incorrect')+'-'+confidence].interp;
+}
+
+/* ---------- question bank (grounded in the science review set) ---------- */
+var QUESTION_BANK = [
+  {id:'bio-nucleus',subject:'Biology',topic:'Cell Organelles',difficulty:'Easy',type:'mc',
+   q:"Which organelle acts as the cell's control centre, storing its genetic instructions?",
+   choices:["Nucleus","Golgi apparatus","Ribosome","Vacuole"],answer:0,
+   explanation:"The nucleus houses the cell's DNA and directs activities such as growth and protein production by controlling which genes are used.",
+   demo:{pattern:[[1,'m'],[1,'h'],[1,'h']],due:9,recency:2}},
+  {id:'bio-mito',subject:'Biology',topic:'Cell Organelles',difficulty:'Easy',type:'mc',
+   q:"Which organelle is known as the 'powerhouse of the cell' because it converts glucose into usable energy?",
+   choices:["Mitochondria","Nucleolus","Lysosome","Cell wall"],answer:0,
+   explanation:"Mitochondria carry out cellular respiration, releasing the energy stored in glucose into ATP, a form the cell can use.",
+   demo:{pattern:[[1,'h'],[1,'h']],due:12,recency:1}},
+  {id:'bio-golgi',subject:'Biology',topic:'Cell Organelles',difficulty:'Easy',type:'mc',
+   q:"Which organelle modifies, sorts, and packages proteins for transport — the cell's 'post office'?",
+   choices:["Golgi apparatus","Rough ER","Centriole","Cytoskeleton"],answer:0,
+   explanation:"The Golgi apparatus receives proteins from the endoplasmic reticulum, then modifies and packages them into vesicles for delivery.",
+   demo:{pattern:[[1,'m']],due:3,recency:0}},
+  {id:'bio-rough-er',subject:'Biology',topic:'Cell Organelles',difficulty:'Medium',type:'mc',
+   q:"What is the main job of the rough endoplasmic reticulum?",
+   choices:["Assembling proteins","Making lipids only","Storing water","Producing spindle fibres"],answer:0,
+   explanation:"The rough ER is studded with ribosomes that build proteins; the smooth ER instead makes lipids and helps detoxify the cell.",
+   demo:{pattern:[[0,'l'],[1,'l']],due:0,recency:1}},
+  {id:'bio-nucleolus',subject:'Biology',topic:'Cell Organelles',difficulty:'Medium',type:'short',
+   q:"Which structure inside the nucleus is responsible for making ribosomes?",
+   answer:"The nucleolus",
+   explanation:"The nucleolus is a dense region within the nucleus that assembles ribosomes, which then build the cell's proteins.",
+   demo:{pattern:[[0,'m']],due:-1,recency:0}},
+  {id:'bio-chloroplast',subject:'Biology',topic:'Cell Organelles',difficulty:'Easy',type:'mc',
+   q:"Which organelle, found in plant cells, captures sunlight to make food through photosynthesis?",
+   choices:["Chloroplast","Mitochondria","Lysosome","Nucleus"],answer:0,
+   explanation:"Chloroplasts contain chlorophyll, which absorbs light energy used to convert carbon dioxide and water into glucose.",
+   demo:{pattern:[[1,'h']],due:6,recency:2}},
+  {id:'bio-plantonly',subject:'Biology',topic:'Cell Organelles',difficulty:'Easy',type:'mc',
+   q:"Which of these structures is found in plant cells but NOT in animal cells?",
+   choices:["Cell wall","Mitochondria","Nucleus","Ribosomes"],answer:0,
+   explanation:"A rigid cell wall of cellulose surrounds plant cells for support; animal cells lack it. Chloroplasts and a large central vacuole are also plant-specific.",
+   demo:{pattern:[[1,'m'],[1,'m']],due:4,recency:1}},
+  {id:'bio-lysosome',subject:'Biology',topic:'Cell Organelles',difficulty:'Easy',type:'mc',
+   q:"Which organelle is filled with enzymes that break down waste and cellular debris?",
+   choices:["Lysosome","Golgi apparatus","Nucleolus","Chloroplast"],answer:0,
+   explanation:"Lysosomes act like the cell's recycling and waste-disposal centre, using digestive enzymes to break down unwanted material.",
+   demo:{pattern:[],due:0,recency:0}},
+  {id:'bio-vacuole',subject:'Biology',topic:'Cell Organelles',difficulty:'Easy',type:'mc',
+   q:"What is the main role of the large central vacuole in a plant cell?",
+   choices:["Storing water to keep the plant firm","Producing energy","Building proteins","Dividing the chromosomes"],answer:0,
+   explanation:"When full of water, the central vacuole presses outward and keeps the plant firm; when it loses water, the plant wilts.",
+   demo:{pattern:[[0,'l']],due:-2,recency:0}},
+  {id:'bio-cancer-growth',subject:'Biology',topic:'Cancer Cells',difficulty:'Easy',type:'mc',
+   q:"How do cancer cells differ from normal cells in the way they grow and divide?",
+   choices:["They divide uncontrollably and ignore signals to stop","They stop dividing too early","They never divide","They divide only in sunlight"],answer:0,
+   explanation:"Normal cells divide in a controlled way and stop when enough cells exist. Cancer cells ignore these stop signals and keep multiplying.",
+   demo:{pattern:[[1,'h'],[1,'h']],due:11,recency:3}},
+  {id:'bio-cancer-nucleus',subject:'Biology',topic:'Cancer Cells',difficulty:'Medium',type:'mc',
+   q:"Compared with a normal cell, the nucleus of a cancer cell usually appears:",
+   choices:["Larger and darker","Smaller and lighter","Perfectly round and pale","Completely absent"],answer:0,
+   explanation:"Cancer cells often have a nucleus that is enlarged and stains darker because of their abnormal, disorganised genetic material.",
+   demo:{pattern:[[0,'h']],due:0,recency:0}},
+  {id:'bio-cancer-immune',subject:'Biology',topic:'Cancer Cells',difficulty:'Medium',type:'short',
+   q:"Name one way cancer cells manage to keep growing inside the body despite the immune system.",
+   answer:"They hide from (evade) the immune system",
+   explanation:"Cancer cells can disguise themselves so the immune system does not recognise them as threats, allowing them to keep growing.",
+   demo:{pattern:[[0,'m'],[0,'m']],due:-1,recency:0}},
+  {id:'bio-interphase',subject:'Biology',topic:'Mitosis',difficulty:'Easy',type:'mc',
+   q:"Which stage of the cell cycle is the longest, where the cell grows and copies its DNA?",
+   choices:["Interphase","Metaphase","Anaphase","Telophase"],answer:0,
+   explanation:"Cells spend about 90% of their time in interphase, carrying out normal functions, growing, and replicating their DNA before division.",
+   demo:{pattern:[[1,'m'],[1,'h']],due:7,recency:2}},
+  {id:'bio-metaphase',subject:'Biology',topic:'Mitosis',difficulty:'Easy',type:'mc',
+   q:"During which phase of mitosis do the chromosomes line up along the middle of the cell?",
+   choices:["Metaphase","Prophase","Telophase","Interphase"],answer:0,
+   explanation:"In metaphase, spindle fibres pull the chromosomes into a straight line across the cell's equator, called the metaphase plate.",
+   demo:{pattern:[[1,'l']],due:0,recency:0}},
+  {id:'bio-anaphase',subject:'Biology',topic:'Mitosis',difficulty:'Medium',type:'mc',
+   q:"What key event happens during anaphase?",
+   choices:["Sister chromatids are pulled to opposite poles","The nuclear membrane reforms","DNA is copied","Chromatin first becomes visible"],answer:0,
+   explanation:"In anaphase the centromeres split and spindle fibres shorten, dragging the sister chromatids to opposite ends of the cell.",
+   demo:{pattern:[[0,'l'],[1,'m']],due:3,recency:1}},
+  {id:'bio-prophase',subject:'Biology',topic:'Mitosis',difficulty:'Easy',type:'mc',
+   q:"In prophase, loose chromatin condenses into what visible structures?",
+   choices:["X-shaped chromosomes","Ribosomes","Vacuoles","Alveoli"],answer:0,
+   explanation:"During prophase, thin chromatin coils tightly into condensed, X-shaped chromosomes, and spindle fibres begin forming from the centrioles.",
+   demo:{pattern:[],due:0,recency:0}},
+  {id:'bio-cytokinesis',subject:'Biology',topic:'Mitosis',difficulty:'Medium',type:'short',
+   q:"What is cytokinesis?",
+   answer:"The division of the cytoplasm that splits one cell into two daughter cells",
+   explanation:"Cytokinesis is the final step of cell division, where the cytoplasm and organelles separate to form two complete daughter cells.",
+   demo:{pattern:[[1,'m']],due:4,recency:2}},
+  {id:'bio-cytokinesis-plant',subject:'Biology',topic:'Mitosis',difficulty:'Hard',type:'mc',
+   q:"How does cytokinesis in plant cells differ from animal cells?",
+   choices:["A cell plate forms instead of the membrane pinching inward","Plant cells skip cytokinesis","Plant cells split into four","The nucleus divides twice"],answer:0,
+   explanation:"Because a rigid cell wall prevents pinching, plant cells build a new cell plate across the middle; animal cells pinch inward with a cleavage furrow.",
+   demo:{pattern:[[0,'h'],[0,'m']],due:-1,recency:0}},
+  {id:'phys-smallintestine',subject:'Human Physiology',topic:'Digestive System',difficulty:'Easy',type:'mc',
+   q:"Where does most nutrient absorption take place in the digestive system?",
+   choices:["Small intestine","Stomach","Large intestine","Oesophagus"],answer:0,
+   explanation:"The small intestine is lined with tiny finger-like villi that greatly increase surface area, making it the main site of nutrient absorption.",
+   demo:{pattern:[[1,'h'],[1,'h']],due:13,recency:3}},
+  {id:'phys-leftventricle',subject:'Human Physiology',topic:'Circulatory System',difficulty:'Easy',type:'mc',
+   q:"Why is the wall of the left ventricle thicker than the right ventricle?",
+   choices:["It must pump blood at high pressure to the whole body","It only pumps to the lungs","It stores oxygen","It filters waste"],answer:0,
+   explanation:"The left ventricle pushes oxygenated blood around the entire body, so it needs a thicker, more muscular wall to generate high pressure.",
+   demo:{pattern:[[0,'m'],[1,'m']],due:3,recency:1}},
+  {id:'phys-capillaries',subject:'Human Physiology',topic:'Circulatory System',difficulty:'Easy',type:'mc',
+   q:"What feature of capillaries allows oxygen and nutrients to pass into body tissues?",
+   choices:["Their walls are only one cell thick","They have thick muscular walls","They contain valves","They are the widest vessels"],answer:0,
+   explanation:"Capillary walls are just one cell thick, so gases and nutrients can diffuse easily between the blood and surrounding tissues.",
+   demo:{pattern:[[1,'l']],due:0,recency:0}},
+  {id:'phys-alveoli',subject:'Human Physiology',topic:'Respiratory System',difficulty:'Easy',type:'mc',
+   q:"In which structures of the lungs does gas exchange actually occur?",
+   choices:["Alveoli","Bronchi","Trachea","Diaphragm"],answer:0,
+   explanation:"Alveoli are tiny air sacs where oxygen diffuses into the blood and carbon dioxide diffuses out to be exhaled.",
+   demo:{pattern:[[1,'h']],due:6,recency:2}},
+  {id:'phys-diaphragm',subject:'Human Physiology',topic:'Respiratory System',difficulty:'Easy',type:'mc',
+   q:"What happens to the diaphragm when you breathe in (inhale)?",
+   choices:["It contracts and moves down","It relaxes and moves up","It stays completely still","It splits in two"],answer:0,
+   explanation:"During inhalation the diaphragm contracts and flattens downward, expanding the chest and drawing air into the lungs.",
+   demo:{pattern:[[0,'h']],due:-1,recency:0}},
+  {id:'phys-kidney',subject:'Human Physiology',topic:'Excretory System',difficulty:'Easy',type:'short',
+   q:"What is the main function of the kidneys in the excretory system?",
+   answer:"To filter waste from the blood and produce urine",
+   explanation:"The kidneys filter the blood, removing liquid waste and excess water, which then leaves the body as urine.",
+   demo:{pattern:[[1,'m']],due:4,recency:1}},
+  {id:'phys-veins',subject:'Human Physiology',topic:'Circulatory System',difficulty:'Easy',type:'mc',
+   q:"Which blood vessels contain valves that stop blood from flowing backward?",
+   choices:["Veins","Arteries","Capillaries","Alveoli"],answer:0,
+   explanation:"Veins carry blood back to the heart under low pressure, so they contain one-way valves that prevent backflow.",
+   demo:{pattern:[],due:0,recency:0}},
+  {id:'bio-objective',subject:'Biology',topic:'Microscopes',difficulty:'Easy',type:'mc',
+   q:"Which part of a compound light microscope produces most of the magnification?",
+   choices:["The objective lens","The base","The diaphragm","The arm"],answer:0,
+   explanation:"The objective lenses sit closest to the specimen and provide most of the magnification; the eyepiece then magnifies the image further.",
+   demo:{pattern:[[1,'l'],[1,'m']],due:3,recency:2}},
+  {id:'bio-totalmag',subject:'Biology',topic:'Microscopes',difficulty:'Hard',type:'mc',
+   q:"If the eyepiece magnifies 10x and the high-power objective magnifies 40x, what is the total magnification?",
+   choices:["400x","50x","140x","4x"],answer:0,
+   explanation:"Total magnification is found by multiplying the eyepiece by the objective: 10 x 40 = 400x.",
+   demo:{pattern:[[0,'h']],due:0,recency:0}},
+  {id:'phy-law-reflection',subject:'Physics',topic:'Reflection',difficulty:'Easy',type:'mc',
+   q:"According to the first law of reflection, the angle of incidence is always:",
+   choices:["Equal to the angle of reflection","Twice the angle of reflection","Zero","Greater than 90 degrees"],answer:0,
+   explanation:"The first law of reflection states that light reflects so the angle of incidence equals the angle of reflection, both measured from the normal.",
+   demo:{pattern:[[1,'m'],[1,'h']],due:7,recency:2}},
+  {id:'phy-specular',subject:'Physics',topic:'Reflection',difficulty:'Easy',type:'mc',
+   q:"What type of reflection occurs when light hits a smooth, mirror-like surface?",
+   choices:["Specular reflection","Diffuse reflection","Refraction","Absorption"],answer:0,
+   explanation:"On a smooth surface the normals are parallel, so reflected rays stay organised — this is specular reflection. Rough surfaces cause scattered, diffuse reflection.",
+   demo:{pattern:[[0,'l'],[1,'l']],due:0,recency:1}},
+  {id:'phy-plane-mirror',subject:'Physics',topic:'Reflection',difficulty:'Easy',type:'mc',
+   q:"A plane (flat) mirror produces an image that is:",
+   choices:["Virtual, upright, and the same size as the object","Real and upside down","Larger than the object","Smaller and inverted"],answer:0,
+   explanation:"A plane mirror forms a virtual, upright image the same size as the object, appearing as far behind the mirror as the object is in front, with left-right (lateral) inversion.",
+   demo:{pattern:[[1,'m']],due:4,recency:1}},
+  {id:'phy-lateral',subject:'Physics',topic:'Reflection',difficulty:'Medium',type:'short',
+   q:"What is meant by 'lateral inversion' in a plane mirror?",
+   answer:"The left and right of the image appear reversed",
+   explanation:"Lateral inversion is the left-right reversal you see in a mirror — for example, printed text appears backwards.",
+   demo:{pattern:[],due:0,recency:0}},
+  {id:'phy-refraction-def',subject:'Physics',topic:'Refraction',difficulty:'Easy',type:'mc',
+   q:"Refraction is best described as:",
+   choices:["The bending of light as it passes between materials of different refractive index","Light bouncing off a surface","Light being absorbed by a surface","Light travelling in a straight line"],answer:0,
+   explanation:"Refraction is the bending of light when it moves at an angle from one material to another because its speed changes between the media.",
+   demo:{pattern:[[1,'h']],due:6,recency:3}},
+  {id:'phy-refraction-index',subject:'Physics',topic:'Refraction',difficulty:'Medium',type:'mc',
+   q:"In the equation n = c / v for index of refraction, what does 'v' represent?",
+   choices:["The speed of light in the material","The speed of light in a vacuum","The wavelength of light","The angle of incidence"],answer:0,
+   explanation:"Here c is the speed of light in a vacuum and v is its slower speed inside the material; dividing them gives the refractive index n.",
+   demo:{pattern:[[0,'m']],due:-1,recency:0}},
+  {id:'phy-convex-lens',subject:'Physics',topic:'Refraction',difficulty:'Medium',type:'mc',
+   q:"How does a convex (converging) lens affect parallel light rays passing through it?",
+   choices:["It bends them inward to meet at a focal point","It spreads them apart","It stops them completely","It changes their colour"],answer:0,
+   explanation:"A convex lens refracts parallel rays inward so they converge at a single focal point; a concave lens spreads rays apart.",
+   demo:{pattern:[[1,'m'],[1,'h']],due:8,recency:2}}
+];
+
+/* study day pool (days ago) — includes a recent consecutive run for a realistic streak */
+var STUDY_DAYS_AGO = [24,21,17,13,9,5,4,3,2,1];
+
+function buildDemoItems(){
+  return QUESTION_BANK.map(function(q){
+    var item = {
+      id:q.id, subject:q.subject, topic:q.topic, difficulty:q.difficulty, type:q.type,
+      q:q.q, choices:q.choices?q.choices.slice():null, answer:q.answer, explanation:q.explanation,
+      history:[], attempts:0, latestResult:null, latestConfidence:null,
+      priority:'Medium', nextReview:iso(TODAY), lastReviewed:null, mastered:false, misconception:false
+    };
+    var pat = q.demo.pattern || [];
+    if(pat.length){
+      var recency = q.demo.recency||0;
+      var endIdx = STUDY_DAYS_AGO.length-1-recency;
+      var startIdx = endIdx-(pat.length-1);
+      for(var i=0;i<pat.length;i++){
+        var idx = startIdx+i; if(idx<0) idx=0;
+        var dISO = iso(addDays(TODAY, -STUDY_DAYS_AGO[idx]));
+        var correct = pat[i][0]===1;
+        var conf = {l:'low',m:'medium',h:'high'}[pat[i][1]];
+        scheduleReview(item, correct, conf, dISO, 'demo');
+      }
+      // override next review with the curated demo due offset (controls due/overdue mix)
+      item.nextReview = iso(addDays(TODAY, q.demo.due));
+    } else {
+      item.priority='Medium'; item.nextReview=iso(TODAY);
+    }
+    return item;
+  });
+}
+
+/* ---------- metrics (derived from items) ---------- */
+function isNew(it){ return (it.attempts||0)===0; }
+function isDue(it){ return daysBetween(TODAY, parseISO(it.nextReview))<=0; }
+function isOverdue(it){ return daysBetween(TODAY, parseISO(it.nextReview))<0; }
+function isMisconception(it){ return it.latestResult===false && it.latestConfidence==='high'; }
+function isLowConf(it){ return it.attempts>0 && it.latestConfidence==='low'; }
+
+function computeStats(items){
+  var totalAttempts=0, correct=0, confSum=0, confCount=0;
+  var matrix={ch:0,cl:0,cm:0,ih:0,il:0,im:0};
+  var subj={}; var pri={Highest:0,High:0,'Medium-high':0,Medium:0,Low:0};
+  var confMap={low:33,medium:67,high:100};
+  items.forEach(function(it){
+    if(it.attempts>0) pri[it.priority] = (pri[it.priority]||0)+1;
+    if(!subj[it.subject]) subj[it.subject]={attempts:0,correct:0,confSum:0,items:0,mastered:0};
+    subj[it.subject].items++;
+    if(it.mastered) subj[it.subject].mastered++;
+    (it.history||[]).forEach(function(h){
+      totalAttempts++; if(h.correct) correct++;
+      confSum += confMap[h.confidence]; confCount++;
+      var c = h.correct, cf=h.confidence;
+      if(c&&cf==='high')matrix.ch++; else if(c&&cf==='low')matrix.cl++; else if(c&&cf==='medium')matrix.cm++;
+      else if(!c&&cf==='high')matrix.ih++; else if(!c&&cf==='low')matrix.il++; else if(!c&&cf==='medium')matrix.im++;
+      subj[it.subject].attempts++; if(h.correct) subj[it.subject].correct++;
+      subj[it.subject].confSum += confMap[h.confidence];
+    });
+  });
+  var subjectStats = Object.keys(subj).map(function(k){
+    var s=subj[k];
+    return {subject:k, attempts:s.attempts, items:s.items, mastered:s.mastered,
+      accuracy:s.attempts?Math.round(s.correct/s.attempts*100):0,
+      confidence:s.attempts?Math.round(s.confSum/s.attempts):0};
+  }).sort(function(a,b){return b.attempts-a.attempts;});
+  return {
+    questionsCompleted: totalAttempts,
+    accuracy: totalAttempts?Math.round(correct/totalAttempts*100):0,
+    avgConfidence: confCount?Math.round(confSum/confCount):0,
+    mastered: items.filter(function(i){return i.mastered;}).length,
+    due: items.filter(isDue).length,
+    overdue: items.filter(isOverdue).length,
+    dueToday: items.filter(function(i){return daysBetween(TODAY,parseISO(i.nextReview))===0;}).length,
+    misconceptions: items.filter(isMisconception).length,
+    lowConf: items.filter(isLowConf).length,
+    attempted: items.filter(function(i){return i.attempts>0;}).length,
+    total: items.length,
+    matrix: matrix, subjectStats: subjectStats, priority: pri
+  };
+}
+function confLabelFromPct(p){ return p>=84?'High':p>=50?'Medium':p>0?'Low':'—'; }
+
+/* group history into sessions by date */
+function deriveSessions(items){
+  var byDate={};
+  items.forEach(function(it){
+    (it.history||[]).forEach(function(h){
+      if(!byDate[h.date]) byDate[h.date]={date:h.date,count:0,correct:0,confSum:0};
+      var s=byDate[h.date]; s.count++; if(h.correct)s.correct++;
+      s.confSum += {low:33,medium:67,high:100}[h.confidence];
+    });
+  });
+  return Object.keys(byDate).sort().map(function(d){
+    var s=byDate[d];
+    return {date:d,count:s.count,accuracy:Math.round(s.correct/s.count*100),
+      confidence:Math.round(s.confSum/s.count),
+      duration:Math.max(3,Math.round(s.count*0.9)+2)};
+  });
+}
+function computeStreak(sessions){
+  if(!sessions.length) return 0;
+  var dates = sessions.map(function(s){return s.date;});
+  var last = parseISO(dates[dates.length-1]);
+  var gap = daysBetween(last, TODAY);
+  if(gap>1) return 0;
+  var streak=1, cursor=last;
+  for(var i=dates.length-2;i>=0;i--){
+    var d=parseISO(dates[i]);
+    if(daysBetween(d,cursor)===1){ streak++; cursor=d; }
+    else if(daysBetween(d,cursor)===0){ /* same day */ }
+    else break;
+  }
+  return streak;
+}
+function recentActivity(items, n){
+  var all=[];
+  items.forEach(function(it){
+    (it.history||[]).forEach(function(h,idx){
+      all.push({item:it, date:h.date, correct:h.correct, confidence:h.confidence, seq:idx});
+    });
+  });
+  all.sort(function(a,b){ if(a.date!==b.date) return a.date<b.date?1:-1; return b.seq-a.seq; });
+  return all.slice(0,n||6);
+}
+
+/* ---------- rule-based insights ---------- */
+function generateInsights(items, stats){
+  var out=[];
+  var misc = items.filter(isMisconception);
+  if(misc.length) out.push({icon:'alert',tone:'red',
+    text:'<b>'+misc.length+' concept'+(misc.length>1?'s were':' was')+'</b> answered with high confidence but turned out incorrect — a possible misconception to revisit carefully.'});
+  var readyToday = items.filter(function(i){return daysBetween(TODAY,parseISO(i.nextReview))<=0;}).length;
+  if(readyToday) out.push({icon:'calCheck',tone:'blue',
+    text:'<b>'+readyToday+' concept'+(readyToday>1?'s are':' is')+'</b> ready for review today across your subjects.'});
+  // improving subject / concept
+  var improved = items.filter(function(it){
+    var h=it.history||[]; if(h.length<2) return false;
+    return !h[0].correct && h[h.length-1].correct;
+  });
+  if(improved.length){
+    var ex=improved[0];
+    out.push({icon:'trendUp',tone:'green',
+      text:'Your accuracy in <b>'+ex.topic.toLowerCase()+'</b> has improved — an earlier miss is now being answered correctly.'});
+  }
+  // strong subject
+  stats.subjectStats.forEach(function(s){
+    if(s.attempts>=4 && s.accuracy>=80 && out.length<5)
+      out.push({icon:'shield',tone:'green',text:'You are consistently accurate in <b>'+s.subject+'</b> ('+s.accuracy+'% correct across '+s.attempts+' attempts).'});
+  });
+  // confidence below accuracy
+  stats.subjectStats.forEach(function(s){
+    if(s.attempts>=4 && s.confidence < s.accuracy-8 && out.length<5)
+      out.push({icon:'gauge',tone:'purple',text:'Your confidence in <b>'+s.subject+'</b> is lower than your accuracy — you may know more than you think.'});
+  });
+  if(stats.mastered && out.length<5)
+    out.push({icon:'award',tone:'green',text:'<b>'+stats.mastered+' concept'+(stats.mastered>1?'s have':' has')+'</b> reached the mastered category after repeated confident, correct reviews.'});
+  return out.slice(0,5);
+}
+
+/* ---------- chart helpers (hand-built SVG) ---------- */
+function lineChart(series, opts){
+  opts=opts||{};
+  var W=opts.w||560, H=opts.h||210, pad={l:34,r:14,t:14,b:26};
+  var iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  var labels = series[0].points.map(function(p){return p.x;});
+  var n = labels.length;
+  var maxY = opts.max||100, minY = opts.min||0;
+  function X(i){ return pad.l + (n<=1?iw/2:(i/(n-1))*iw); }
+  function Y(v){ return pad.t + ih - ((v-minY)/(maxY-minY))*ih; }
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" class="chart-svg" role="img" aria-label="'+(opts.aria||'Line chart')+'">';
+  // grid
+  [0,25,50,75,100].forEach(function(g){
+    var y=Y(g);
+    svg+='<line x1="'+pad.l+'" y1="'+y+'" x2="'+(W-pad.r)+'" y2="'+y+'" stroke="#eef2f7" stroke-width="1"/>';
+    svg+='<text x="'+(pad.l-8)+'" y="'+(y+3)+'" text-anchor="end" font-size="10" fill="#94a3b8" font-family="Inter,sans-serif">'+g+'</text>';
+  });
+  series.forEach(function(s){
+    if(n===0) return;
+    var d='';
+    s.points.forEach(function(p,i){ d+=(i===0?'M':'L')+X(i)+' '+Y(p.y)+' '; });
+    // area
+    if(s.area){
+      var area=d+'L'+X(n-1)+' '+Y(minY)+' L'+X(0)+' '+Y(minY)+' Z';
+      svg+='<path d="'+area+'" fill="'+s.color+'" opacity="0.08"/>';
+    }
+    svg+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    s.points.forEach(function(p,i){
+      svg+='<circle cx="'+X(i)+'" cy="'+Y(p.y)+'" r="3.4" fill="#fff" stroke="'+s.color+'" stroke-width="2"/>';
+    });
+  });
+  labels.forEach(function(l,i){
+    if(n>8 && i%2!==0 && i!==n-1) return;
+    svg+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="#94a3b8" font-family="Inter,sans-serif">'+l+'</text>';
+  });
+  svg+='</svg>';
+  return svg;
+}
+function barChart(data, opts){
+  opts=opts||{};
+  var W=opts.w||560, H=opts.h||210, pad={l:34,r:14,t:14,b:30};
+  var iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  var maxY = Math.max.apply(null,data.map(function(d){return d.value;}).concat([1]));
+  maxY = Math.ceil(maxY/2)*2 || 2;
+  var n=data.length, bw=iw/n*0.56;
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" class="chart-svg" role="img" aria-label="'+(opts.aria||'Bar chart')+'">';
+  [0,0.5,1].forEach(function(f){
+    var v=maxY*f, y=pad.t+ih-(f*ih);
+    svg+='<line x1="'+pad.l+'" y1="'+y+'" x2="'+(W-pad.r)+'" y2="'+y+'" stroke="#eef2f7"/>';
+    svg+='<text x="'+(pad.l-8)+'" y="'+(y+3)+'" text-anchor="end" font-size="10" fill="#94a3b8" font-family="Inter,sans-serif">'+Math.round(v)+'</text>';
+  });
+  data.forEach(function(d,i){
+    var cx=pad.l+(i+0.5)*(iw/n);
+    var h=(d.value/maxY)*ih, y=pad.t+ih-h;
+    svg+='<rect x="'+(cx-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+Math.max(h,1)+'" rx="5" fill="'+(d.color||'#2563eb')+'"/>';
+    if(d.value>0) svg+='<text x="'+cx+'" y="'+(y-6)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155" font-family="Inter,sans-serif">'+d.value+'</text>';
+    svg+='<text x="'+cx+'" y="'+(H-9)+'" text-anchor="middle" font-size="10" fill="#94a3b8" font-family="Inter,sans-serif">'+d.label+'</text>';
+  });
+  svg+='</svg>';
+  return svg;
+}
+function donutBadge(pct, color, size){
+  size=size||46; var r=size/2-4, c=2*Math.PI*r, off=c*(1-pct/100);
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'+
+    '<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="#eef2f7" stroke-width="4"/>'+
+    '<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'" transform="rotate(-90 '+size/2+' '+size/2+')"/>'+
+    '<text x="50%" y="53%" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="800" fill="#0f172a" font-family="Inter,sans-serif">'+pct+'</text></svg>';
+}
+/* ============================================================
+   NeuroLearn — state, rendering, study flow, events, init
+   ============================================================ */
+var STORAGE_KEY='neurolearn_state_v1';
+var DEFAULT_SETTINGS={sessionLength:10, defaultSubject:'All', reducedMotion:false, soundEffects:false, autoExplain:true};
+
+var state = {
+  view:'landing',
+  items:[],
+  settings:Object.assign({},DEFAULT_SETTINGS),
+  session:null,
+  ui:{ queueFilter:'due', queueSort:'priority', selected:{}, sidebarOpen:false }
+};
+
+/* ---------- storage ---------- */
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({v:1, items:state.items, settings:state.settings}));
+  }catch(e){}
+}
+function loadState(){
+  try{
+    var raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      var data=JSON.parse(raw);
+      if(data && data.items && data.items.length){
+        state.items=data.items;
+        state.settings=Object.assign({},DEFAULT_SETTINGS,data.settings||{});
+        return true;
+      }
+    }
+  }catch(e){}
+  return false;
+}
+function seedDemo(){ state.items=buildDemoItems(); state.settings=Object.assign({},DEFAULT_SETTINGS,{},state.settings); saveState(); }
+
+/* ---------- util ---------- */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function $(sel,root){ return (root||document).querySelector(sel); }
+function subjects(){ var s={}; state.items.forEach(function(i){s[i.subject]=1;}); return Object.keys(s); }
+function itemById(id){ return state.items.filter(function(i){return i.id===id;})[0]; }
+function pluralConcepts(n){ return n+' concept'+(n===1?'':'s'); }
+
+/* ---------- toast ---------- */
+function showToast(title, desc, tone, iconName){
+  var wrap=$('#toastWrap'); if(!wrap) return;
+  var el=document.createElement('div');
+  el.className='toast'+(tone?(' t-'+tone):'');
+  var col={green:'#16a34a',amber:'#d97706',red:'#dc2626',purple:'#7c3aed'}[tone]||'#2563eb';
+  el.innerHTML='<span class="ti" style="color:'+col+'">'+icon(iconName||'info')+'</span><div><div class="tt">'+esc(title)+'</div>'+(desc?'<div class="td">'+esc(desc)+'</div>':'')+'</div>';
+  wrap.appendChild(el);
+  setTimeout(function(){ el.style.transition='opacity .3s,transform .3s'; el.style.opacity='0'; el.style.transform='translateX(12px)'; setTimeout(function(){el.remove();},320); }, 3400);
+}
+
+/* ---------- modal / confirmation ---------- */
+var pendingConfirm=null;
+function openModal(o){
+  pendingConfirm=o.onConfirm||null;
+  var tone=o.tone||'blue';
+  var col={blue:'ic-blue',red:'ic-red',amber:'ic-amber',green:'ic-green',purple:'ic-purple'}[tone];
+  var root=$('#modalRoot');
+  root.innerHTML='<div class="modal-back" data-act="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">'+
+    '<div class="m-ico '+col+'">'+icon(o.icon||'info')+'</div>'+
+    '<h3 id="modalTitle">'+esc(o.title)+'</h3>'+
+    '<p>'+o.body+'</p>'+
+    '<div class="modal-actions">'+
+      '<button class="btn btn-ghost" data-act="close-modal">'+esc(o.cancelText||'Cancel')+'</button>'+
+      '<button class="btn '+(o.danger?'btn-primary':'btn-primary')+'" style="'+(o.danger?'background:var(--red);box-shadow:none':'')+'" data-act="confirm-modal">'+esc(o.confirmText||'Confirm')+'</button>'+
+    '</div></div></div>';
+  var btn=root.querySelector('[data-act="confirm-modal"]'); if(btn) btn.focus();
+}
+function closeModal(){ $('#modalRoot').innerHTML=''; pendingConfirm=null; }
+
+/* ---------- sound ---------- */
+var audioCtx=null;
+function beep(kind){
+  if(!state.settings.soundEffects) return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    o.type='sine';
+    o.frequency.value = kind==='correct'?660:kind==='wrong'?300:520;
+    g.gain.setValueAtTime(0.0001,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.09,audioCtx.currentTime+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.22);
+    o.start(); o.stop(audioCtx.currentTime+0.24);
+  }catch(e){}
+}
+
+/* ---------- small components ---------- */
+function priorityBadge(name){
+  var m=PRIORITY_META[name]; if(!m) return '';
+  return '<span class="pbadge '+m.cls+'">'+icon(m.icon)+name+'</span>';
+}
+function resultTag(correct){
+  return correct
+    ? '<span class="tag tag-green">'+icon('check')+'Correct</span>'
+    : '<span class="tag tag-red">'+icon('x')+'Incorrect</span>';
+}
+function confTag(conf){
+  if(!conf) return '<span class="tag tag-slate">Not attempted</span>';
+  return '<span class="tag tag-purple">'+icon('gauge')+CONF_LABEL[conf]+' confidence</span>';
+}
+function subjectIcon(subject){
+  return subject==='Physics'?'atom':subject==='Human Physiology'?'heart':'flask';
+}
+function statusTags(it){
+  var t='';
+  if(it.mastered) t+='<span class="tag tag-green">'+icon('award')+'Mastered</span>';
+  if(isMisconception(it)) t+='<span class="tag tag-red">'+icon('alert')+'Possible misconception</span>';
+  if(!it.mastered && isLowConf(it) && it.latestResult) t+='<span class="tag tag-purple">'+icon('gauge')+'Correct but uncertain</span>';
+  if(isNew(it)) t+='<span class="tag tag-blue">'+icon('sparkles')+'New</span>';
+  return t;
+}
+function metricCard(o){
+  return '<div class="card metric fade-in">'+
+    '<div class="m-top"><div class="m-ico ic-'+o.color+'">'+icon(o.icon)+'</div>'+
+    (o.trend?'<span class="m-trend" style="color:'+(o.trendUp?'var(--green)':'var(--muted)')+'">'+icon(o.trendUp?'trendUp':'activity')+o.trend+'</span>':'')+'</div>'+
+    '<div class="m-val">'+o.value+'</div><div class="m-lab">'+o.label+'</div></div>';
+}
+function emptyState(iconName,title,desc){
+  return '<div class="empty"><div class="e-ico">'+icon(iconName)+'</div><h4>'+esc(title)+'</h4><p>'+esc(desc)+'</p></div>';
+}
+function progressPct(cur,total){ return total?Math.round(cur/total*100):0; }
+
+/* ============================================================
+   NAVIGATION SHELL
+   ============================================================ */
+var NAV=[
+  {view:'dashboard',label:'Dashboard',icon:'grid'},
+  {view:'study',label:'Study',icon:'cap'},
+  {view:'queue',label:'Review Queue',icon:'listChecks',badge:'due'},
+  {view:'progress',label:'Progress',icon:'chart'},
+  {view:'research',label:'Research Basis',icon:'flask'},
+  {view:'settings',label:'Settings',icon:'settings'}
+];
+function sidebar(){
+  var stats=computeStats(state.items);
+  var items=NAV.map(function(n){
+    var badge = n.badge==='due' && stats.due>0 ? '<span class="nav-badge">'+stats.due+'</span>' : '';
+    return '<div class="nav-item'+(state.view===n.view?' active':'')+'" data-act="nav" data-view="'+n.view+'" role="link" tabindex="0" '+(state.view===n.view?'aria-current="page"':'')+'>'+icon(n.icon)+'<span>'+n.label+'</span>'+badge+'</div>';
+  }).join('');
+  return '<aside class="sidebar'+(state.ui.sidebarOpen?' open':'')+'" id="sidebar" aria-label="Main navigation">'+
+    '<div class="brand" data-act="nav" data-view="landing" role="link" tabindex="0">'+
+      '<div class="brand-mark">'+icon('brain')+'</div>'+
+      '<div><div class="brand-name">NeuroLearn</div><div class="brand-sub">Science of Memory</div></div></div>'+
+    '<nav>'+items+'</nav>'+
+    '<div class="sidebar-foot"><div class="study-cta">'+
+      '<div class="t">'+icon('zap')+' Ready when you are</div>'+
+      '<div class="d">'+pluralConcepts(stats.due)+' ready for review today.</div>'+
+      '<button class="btn btn-primary btn-sm btn-block" data-act="start-session" style="margin-top:2px">'+icon('play')+'Start session</button>'+
+    '</div></div></aside>';
+}
+function topbar(title, sub, showQuick){
+  var stats=computeStats(state.items);
+  var streak=computeStreak(deriveSessions(state.items));
+  return '<header class="topbar">'+
+    '<button class="icon-btn hamburger" data-act="toggle-sidebar" aria-label="Open menu">'+icon('menu')+'</button>'+
+    '<div><div class="page-title">'+esc(title)+'</div>'+(sub?'<div class="page-sub">'+esc(sub)+'</div>':'')+'</div>'+
+    '<div class="topbar-right">'+
+      '<div class="stat-pill" title="Study streak"><span style="color:var(--amber)">'+icon('flame')+'</span><div><div class="v">'+streak+' day'+(streak===1?'':'s')+'</div><div class="l">Streak</div></div></div>'+
+      '<div class="stat-pill keep" title="Ready for review"><span style="color:var(--brand)">'+icon('calCheck')+'</span><div><div class="v">'+stats.due+'</div><div class="l">Due</div></div></div>'+
+      (showQuick?'<button class="btn btn-primary btn-sm" data-act="start-session">'+icon('play')+'Study</button>':'')+
+      '<button class="icon-btn" data-act="nav" data-view="settings" aria-label="Notifications"><span>'+icon('bell')+'</span><span class="dot" aria-hidden="true"></span></button>'+
+      '<div class="avatar" data-act="nav" data-view="progress" title="Your progress" role="button" tabindex="0">S</div>'+
+    '</div></header>';
+}
+function shell(view, title, sub, contentHTML, showQuick){
+  return '<div class="app-shell">'+sidebar()+
+    '<div class="sidebar-scrim'+(state.ui.sidebarOpen?' show':'')+'" data-act="close-sidebar"></div>'+
+    '<main class="main">'+topbar(title,sub,showQuick)+
+      '<div class="content fade-in">'+contentHTML+'</div>'+
+    '</main></div>'+bottomNav();
+}
+function bottomNav(){
+  var order=[{view:'dashboard',label:'Home',icon:'grid'},{view:'queue',label:'Queue',icon:'listChecks'},{view:'study',label:'Study',icon:'cap'},{view:'progress',label:'Progress',icon:'chart'},{view:'settings',label:'Settings',icon:'settings'}];
+  return '<nav class="bottomnav" aria-label="Mobile navigation">'+order.map(function(n){
+    return '<a data-act="nav" data-view="'+n.view+'" class="'+(state.view===n.view?'active':'')+'" role="link" tabindex="0">'+icon(n.icon)+'<span>'+n.label+'</span></a>';
+  }).join('')+'</nav>';
+}
+
+/* ============================================================
+   LANDING PAGE
+   ============================================================ */
+function renderLanding(){
+  var mockQ='<div class="mockup"><div class="mk-bar"><i></i><i></i><i></i></div><div class="mk-body">'+
+    '<span class="mm-badge" style="background:var(--brand-50);color:var(--brand-700)">Biology · Mitosis</span>'+
+    '<div class="mm-q">Which stage of the cell cycle is the longest?</div>'+
+    '<div class="mm-opt sel"><span class="mm-dot"></span>Interphase</div>'+
+    '<div class="mm-opt"><span class="mm-dot"></span>Metaphase</div>'+
+    '<div class="mm-opt"><span class="mm-dot"></span>Anaphase</div>'+
+    '</div></div><div class="mk-label">Question interface</div>';
+  var mockF='<div class="mockup"><div class="mk-bar"><i></i><i></i><i></i></div><div class="mk-body">'+
+    '<div style="display:flex;align-items:center;gap:8px;background:var(--green-bg);border:1px solid var(--green-line);border-radius:10px;padding:9px 11px;margin-bottom:9px"><span style="color:var(--green)">'+icon('checkCircle')+'</span><b style="font-size:12px;color:#15803d">Correct</b></div>'+
+    '<div style="font-size:11px;color:var(--muted);line-height:1.4;margin-bottom:8px">Interphase takes ~90% of the cycle — the cell grows and copies its DNA.</div>'+
+    '<div style="background:var(--brand-50);border:1px solid var(--brand-100);border-radius:9px;padding:8px;font-size:10.5px;color:var(--brand-700);font-weight:700">Review again in 7 days · knowledge appears secure</div>'+
+    '</div></div><div class="mk-label">Feedback &amp; recommendation</div>';
+  var mockD='<div class="mockup"><div class="mk-bar"><i></i><i></i><i></i></div><div class="mk-body">'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px">'+
+      '<div style="background:var(--bg);border-radius:8px;padding:8px"><div style="font-size:16px;font-weight:800">84%</div><div style="font-size:9.5px;color:var(--muted)">Accuracy</div></div>'+
+      '<div style="background:var(--bg);border-radius:8px;padding:8px"><div style="font-size:16px;font-weight:800;color:var(--brand)">6</div><div style="font-size:9.5px;color:var(--muted)">Due today</div></div>'+
+    '</div>'+
+    '<svg viewBox="0 0 180 46" style="width:100%"><polyline points="4,40 34,32 64,34 94,22 124,24 154,12 176,10" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round"/></svg>'+
+    '</div></div><div class="mk-label">Progress dashboard</div>';
+
+  return '<div class="landing">'+
+    '<div class="lnav"><div class="brand"><div class="brand-mark">'+icon('brain')+'</div><div><div class="brand-name">NeuroLearn</div></div></div>'+
+      '<div class="lnav-links">'+
+        '<a data-act="scroll" data-target="features">Features</a>'+
+        '<a data-act="scroll" data-target="how">How it works</a>'+
+        '<a data-act="scroll" data-target="science">Science</a>'+
+        '<a class="btn btn-soft btn-sm" data-act="nav" data-view="research">Explore the Science</a>'+
+        '<a class="btn btn-primary btn-sm" data-act="try-demo">Try the Demo'+icon('arrowRight')+'</a>'+
+      '</div></div>'+
+
+    '<div class="lwrap"><section class="hero">'+
+      '<div><span class="hero-badge">'+icon('sparkles')+'Built on <b>&nbsp;retrieval, spacing &amp; metacognition</b></span>'+
+        '<h1>Study with the <span class="grad">Science of Memory</span></h1>'+
+        '<p class="lead">NeuroLearn brings active retrieval, spaced review, corrective feedback, and confidence tracking into one focused study workflow — so you spend time on what you are about to forget, not what you already know.</p>'+
+        '<div class="hero-actions">'+
+          '<button class="btn btn-primary btn-lg" data-act="try-demo">'+icon('play')+'Try the Demo</button>'+
+          '<button class="btn btn-ghost btn-lg" data-act="nav" data-view="research">'+icon('flask')+'Explore the Science</button>'+
+        '</div>'+
+        '<div class="hero-trust">'+
+          '<div class="ti"><b>34</b><span>Science concepts</span></div>'+
+          '<div class="ti"><b>6-step</b><span>Study loop</span></div>'+
+          '<div class="ti"><b>No login</b><span>Runs in your browser</span></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="hero-visual">'+heroPanel()+'</div>'+
+    '</section></div>'+
+
+    '<div class="lwrap"><section class="section" id="features"><div class="section-head"><span class="eyebrow">What\'s inside</span>'+
+      '<h2>Everything a good study session needs</h2>'+
+      '<p>Each feature maps to a research-supported principle of how memory actually works.</p></div>'+
+      '<div class="feature-grid">'+
+        feature('target','ic-blue','Active Retrieval','You answer from memory before ever seeing the solution. Effortful recall strengthens the memory far more than rereading.')+
+        feature('gauge','ic-purple','Confidence Tracking','Rate how sure you were before feedback. Confidence and accuracy together reveal shaky knowledge and misconceptions.')+
+        feature('checkCircle','ic-green','Corrective Feedback','Every answer is followed by your response, the correct answer, and a short explanation — not just right or wrong.')+
+        feature('repeat','ic-amber','Spaced Review','Weaker concepts return sooner and stronger ones later, using a transparent, rule-based schedule you can always see.')+
+        feature('chart','ic-blue','Progress Dashboard','Accuracy, confidence, mastery, and possible misconceptions are tracked over time in clear, readable charts.')+
+        feature('bulb','ic-purple','Learning Insights','Plain-language insights are generated from your own data — no mysterious scores, always with a reason.')+
+      '</div></section></div>'+
+
+    '<div class="lwrap"><section class="section" id="how"><div class="section-head"><span class="eyebrow">The loop</span>'+
+      '<h2>How a study cycle works</h2><p>One calm, focused pass through each concept.</p></div>'+
+      '<div class="steps">'+
+        step(1,'Answer','Recall the answer before any solution is shown.')+
+        step(2,'Rate confidence','Say how sure you were: low, medium, or high.')+
+        step(3,'Get feedback','See the correct answer and a short explanation.')+
+        step(4,'Review later','Get a recommended time to revisit the concept.')+
+        step(5,'Track progress','Watch accuracy, confidence, and mastery grow.')+
+      '</div></section></div>'+
+
+    '<div class="lwrap"><section class="section" id="science"><div class="science-band">'+
+      '<span class="eyebrow" style="color:#93c5fd">Research-informed</span>'+
+      '<h2>Grounded in how the brain learns</h2>'+
+      '<p>NeuroLearn\'s design draws on established findings in attention, memory encoding, retrieval practice, spaced learning, corrective feedback, and metacognition. Review timing is offered as a recommendation, not a biological prediction.</p>'+
+      '<div class="science-pills"><span class="sp">Attention &amp; encoding</span><span class="sp">Retrieval practice</span><span class="sp">Spaced learning</span><span class="sp">Corrective feedback</span><span class="sp">Metacognition</span></div>'+
+      '<div style="margin-top:22px;position:relative"><button class="btn btn-lg" style="background:#fff;color:var(--brand-700)" data-act="nav" data-view="research">Read the research basis'+icon('arrowRight')+'</button></div>'+
+    '</div></section></div>'+
+
+    '<div class="lwrap"><section class="section"><div class="section-head"><span class="eyebrow">A look inside</span>'+
+      '<h2>Designed to stay out of your way</h2><p>A calm, academic interface that keeps the focus on one concept at a time.</p></div>'+
+      '<div class="preview-grid">'+mockQ+mockF+mockD+'</div></section></div>'+
+
+    '<div class="lwrap"><section class="section"><div class="cta-band">'+
+      '<div class="brand-mark" style="margin:0 auto 16px;width:52px;height:52px">'+icon('brain')+'</div>'+
+      '<h2>Start a demo study session</h2>'+
+      '<p>No account, no setup. Jump straight into a focused session with realistic science content and progress already populated.</p>'+
+      '<div style="display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap">'+
+        '<button class="btn btn-primary btn-lg" data-act="start-session">'+icon('play')+'Start Demo Session</button>'+
+        '<button class="btn btn-ghost btn-lg" data-act="try-demo">'+icon('grid')+'Open Dashboard</button>'+
+      '</div></div></section></div>'+
+
+    '<footer class="lfoot"><div class="lwrap"><div style="display:flex;align-items:center;gap:9px"><div class="brand-mark" style="width:26px;height:26px;border-radius:8px">'+icon('brain')+'</div><span style="font-weight:700;color:var(--ink-2)">NeuroLearn</span></div>'+
+      '<span>An interactive study platform · Study with the science of memory</span></div></footer>'+
+    '</div>';
+}
+function heroPanel(){
+  return '<div class="card" style="padding:18px;box-shadow:var(--shadow-lg);border-radius:20px">'+
+    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span class="tag tag-blue">'+icon('cap')+'Biology · Cell Organelles</span><span class="tag tag-slate" style="margin-left:auto">Q 3 / 10</span></div>'+
+    '<div class="bar" style="margin-bottom:16px"><span style="width:30%"></span></div>'+
+    '<div style="font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.3;margin-bottom:14px">Which organelle is known as the &ldquo;powerhouse of the cell&rdquo;?</div>'+
+    '<div class="opt selected" style="margin-bottom:9px;padding:12px 13px"><span class="o-key">A</span><span class="o-txt" style="font-size:14px">Mitochondria</span><span class="o-mark" style="color:var(--brand)">'+icon('checkCircle')+'</span></div>'+
+    '<div class="opt" style="margin-bottom:9px;padding:12px 13px"><span class="o-key">B</span><span class="o-txt" style="font-size:14px">Nucleolus</span></div>'+
+    '<div class="opt" style="padding:12px 13px"><span class="o-key">C</span><span class="o-txt" style="font-size:14px">Lysosome</span></div>'+
+    '<div style="display:flex;gap:8px;margin-top:16px"><span class="tag tag-purple">'+icon('gauge')+'Confidence next</span><button class="btn btn-primary btn-sm" style="margin-left:auto" data-act="start-session">Submit answer</button></div>'+
+  '</div>';
+}
+function feature(ic,cls,title,desc){
+  return '<div class="feature"><div class="f-ico '+cls+'">'+icon(ic)+'</div><h3>'+title+'</h3><p>'+desc+'</p></div>';
+}
+function step(n,title,desc){
+  return '<div class="step"><div class="s-num">'+n+'</div><h4>'+title+'</h4><p>'+desc+'</p></div>';
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard(){
+  var stats=computeStats(state.items);
+  var sessions=deriveSessions(state.items);
+  var streak=computeStreak(sessions);
+  var dueItems=state.items.filter(isDue).sort(function(a,b){
+    var d=pOrder(a.priority)-pOrder(b.priority); if(d) return d;
+    return daysBetween(TODAY,parseISO(a.nextReview))-daysBetween(TODAY,parseISO(b.nextReview));
+  });
+  var insights=generateInsights(state.items,stats);
+
+  // welcome
+  var welcome='<div class="card" style="padding:22px;background:linear-gradient(120deg,#eff6ff 0%,#ffffff 60%);border-color:var(--brand-100)">'+
+    '<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start">'+
+      '<div><div class="eyebrow">'+new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'</div>'+
+      '<h2 style="font-size:23px;font-weight:800;letter-spacing:-.02em;margin-top:6px">Welcome back, Sasvat.</h2>'+
+      '<p style="color:var(--ink-2);font-size:14.5px;margin-top:6px;max-width:520px">You have <b>'+pluralConcepts(stats.due)+'</b> ready for review'+(stats.overdue?', including <b style="color:var(--red)">'+stats.overdue+' overdue</b>':'')+(stats.misconceptions?', and <b style="color:var(--red)">'+stats.misconceptions+' possible misconception'+(stats.misconceptions>1?'s':'')+'</b> to look at':'')+'.</p>'+
+      '<div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">'+
+        '<button class="btn btn-primary" data-act="start-session">'+icon('play')+'Start Study Session</button>'+
+        '<button class="btn btn-ghost" data-act="continue-studying">'+icon('repeat')+'Continue Studying</button>'+
+      '</div></div>'+
+      '<div style="display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px">'+
+        '<span style="color:var(--amber)">'+icon('flame')+'</span><div><div style="font-size:20px;font-weight:800;line-height:1">'+streak+'</div><div style="font-size:11.5px;color:var(--muted);font-weight:600">day streak</div></div></div>'+
+    '</div></div>';
+
+  // summary cards
+  var cards='<div class="grid g-6" style="margin-top:16px">'+
+    metricCard({icon:'calCheck',color:'blue',value:stats.due,label:'Due Today'})+
+    metricCard({icon:'percent',color:'green',value:stats.accuracy+'%',label:'Overall Accuracy'})+
+    metricCard({icon:'gauge',color:'purple',value:confLabelFromPct(stats.avgConfidence),label:'Avg. Confidence'})+
+    metricCard({icon:'award',color:'green',value:stats.mastered,label:'Mastered'})+
+    metricCard({icon:'clipboard',color:'slate',value:stats.questionsCompleted,label:'Questions Done'})+
+    metricCard({icon:'alert',color:'red',value:stats.misconceptions,label:'Possible Misconceptions'})+
+  '</div>';
+
+  // today's review list
+  var reviewList='<div class="card"><div class="card-head"><div class="card-title">'+icon('listChecks')+'Today\'s Review List</div>'+
+    '<button class="btn btn-soft btn-sm" data-act="nav" data-view="queue">View all'+icon('chevRight')+'</button></div><div class="card-body">'+
+    (dueItems.length? '<div class="list-flush">'+dueItems.slice(0,5).map(function(it){return reviewRow(it,{compact:true});}).join('')+'</div>'
+      : emptyState('checkCircle','All caught up','No concepts are due for review right now. Great work — check back later or study ahead.'))+
+    '</div></div>';
+
+  // priority breakdown
+  var priBreak='<div class="card"><div class="card-head"><div class="card-title">'+icon('layers')+'Priority Breakdown</div></div><div class="card-body"><div style="display:flex;flex-direction:column;gap:10px">'+
+    PRIORITIES.map(function(p){
+      var m=PRIORITY_META[p], n=stats.priority[p]||0, tot=stats.attempted||1;
+      var col={red:'var(--red)',amber:'var(--amber)',blue:'var(--brand)',green:'var(--green)'}[m.color];
+      return '<div style="display:flex;align-items:center;gap:12px">'+priorityBadge(p)+
+        '<div class="mini-bar" style="flex:1"><span style="width:'+Math.round(n/tot*100)+'%;background:'+col+'"></span></div>'+
+        '<b style="min-width:20px;text-align:right">'+n+'</b></div>'+
+        '<div style="font-size:11.5px;color:var(--muted);margin:-4px 0 2px 2px;line-height:1.35">'+m.blurb+'</div>';
+    }).join('')+
+  '</div></div></div>';
+
+  // progress chart (accuracy by session)
+  var accPts=sessions.map(function(s,i){return {x:fmtDate(s.date),y:s.accuracy};});
+  var chart='<div class="card"><div class="card-head"><div class="card-title">'+icon('chart')+'Accuracy by Session</div><span class="tag tag-green">'+icon('trendUp')+'Trending up</span></div>'+
+    '<div class="card-body">'+(accPts.length?lineChart([{points:accPts,color:'#2563eb',area:true}],{aria:'Accuracy by session',h:200}):emptyState('chart','No sessions yet','Complete a study session to see your accuracy over time.'))+'</div></div>';
+
+  // recent activity
+  var recent=recentActivity(state.items,6);
+  var activity='<div class="card"><div class="card-head"><div class="card-title">'+icon('activity')+'Recent Activity</div></div><div class="card-body"><div class="list-flush">'+
+    (recent.length? recent.map(function(a){
+      return '<div class="ritem" style="padding:11px 13px"><div class="m-ico ic-'+(a.correct?'green':'red')+'" style="width:32px;height:32px">'+icon(a.correct?'check':'x')+'</div>'+
+        '<div class="r-main"><div class="r-topic" style="font-size:13px">'+esc(a.item.topic)+' · '+esc(a.item.subject)+'</div>'+
+        '<div class="r-meta">'+resultTag(a.correct)+confTag(a.confidence)+'<span class="meta-dot"></span><span>'+relPast(a.date)+'</span></div></div>'+
+        '<div style="text-align:right;font-size:11.5px;color:var(--muted);min-width:96px">'+relDue(a.item.nextReview).text+'</div></div>';
+    }).join('') : emptyState('activity','No activity yet','Your answered questions will appear here.'))+
+  '</div></div></div>';
+
+  // insights
+  var insightCard='<div class="card"><div class="card-head"><div class="card-title">'+icon('bulb')+'Learning Insights</div></div><div class="card-body"><div class="list-flush">'+
+    (insights.length? insights.map(function(i){
+      var col={red:'ic-red',green:'ic-green',blue:'ic-blue',purple:'ic-purple',amber:'ic-amber'}[i.tone];
+      return '<div class="insight"><div class="i-ico '+col+'">'+icon(i.icon)+'</div><div class="i-txt">'+i.text+'</div></div>';
+    }).join('') : emptyState('bulb','No insights yet','Study a few concepts and insights from your data will appear here.'))+
+  '</div></div></div>';
+
+  // upcoming reviews calendar
+  var cal=upcomingCalendar();
+
+  return welcome+cards+
+    '<div class="dash-main" style="margin-top:16px">'+
+      '<div class="stack">'+reviewList+chart+activity+'</div>'+
+      '<div class="stack">'+insightCard+priBreak+cal+'</div>'+
+    '</div>';
+}
+function upcomingCalendar(){
+  var days=[];
+  for(var i=0;i<7;i++){
+    var d=addDays(TODAY,i), key=iso(d);
+    var count=state.items.filter(function(it){return it.nextReview===key || (i===0 && isOverdue(it));}).length;
+    days.push({d:d,count:count,today:i===0});
+  }
+  return '<div class="card"><div class="card-head"><div class="card-title">'+icon('calendar')+'Upcoming Reviews</div></div><div class="card-body">'+
+    '<div class="cal-strip">'+days.map(function(x){
+      var cc=x.count>0?('<span class="cd-count" style="background:'+(x.today?'var(--brand)':'var(--slate-bg)')+';color:'+(x.today?'#fff':'var(--ink-2)')+'">'+x.count+'</span>'):'<span class="cd-count" style="background:transparent;color:var(--muted-2)">–</span>';
+      return '<div class="cal-day'+(x.today?' today':'')+'"><div class="cd-dow">'+x.d.toLocaleDateString('en-US',{weekday:'short'}).slice(0,2)+'</div><div class="cd-num">'+x.d.getDate()+'</div>'+cc+'</div>';
+    }).join('')+'</div>'+
+    '<p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.45">Numbers show how many concepts are recommended for review each day. Timing is a research-informed recommendation, not an exact prediction.</p>'+
+  '</div></div>';
+}
+function reviewRow(it, opts){
+  opts=opts||{};
+  var due=relDue(it.nextReview);
+  var dueTag = due.state==='overdue'?'tag-red':due.state==='today'?'tag-amber':due.state==='soon'?'tag-amber':'tag-slate';
+  var checkbox = opts.selectable ? '<button class="icon-btn" style="width:30px;height:30px;border-radius:8px;'+(state.ui.selected[it.id]?'background:var(--brand);color:#fff;border-color:var(--brand)':'')+'" data-act="toggle-select" data-id="'+it.id+'" aria-label="Select concept">'+icon(state.ui.selected[it.id]?'check':'grid')+'</button>' : '';
+  var meta='<div class="r-meta">'+
+    '<span class="tag '+(dueTag)+'">'+icon('clock')+due.text+'</span>'+
+    priorityBadge(it.priority)+
+    (it.attempts>0?'<span class="meta-dot"></span><span><b>'+(it.latestResult?'Correct':'Incorrect')+'</b> · '+CONF_LABEL[it.latestConfidence]+' conf.</span>':'')+
+    (it.attempts>0?'<span class="meta-dot"></span><span>'+it.attempts+' attempt'+(it.attempts>1?'s':'')+'</span>':'<span class="meta-dot"></span><span>Not yet attempted</span>')+
+    '</div>';
+  return '<div class="ritem'+(due.state==='overdue'?' overdue':'')+'">'+checkbox+
+    '<div class="m-ico ic-'+(PRIORITY_META[it.priority].color)+'" style="width:38px;height:38px">'+icon(subjectIcon(it.subject))+'</div>'+
+    '<div class="r-main"><div class="r-topic">'+esc(it.topic)+' · <span class="muted" style="font-weight:600">'+esc(it.subject)+'</span></div>'+meta+
+      (opts.showTags?('<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">'+statusTags(it)+'</div>'):'')+'</div>'+
+    '<button class="btn btn-soft btn-sm" data-act="review-item" data-id="'+it.id+'">'+icon('play')+'Review</button>'+
+  '</div>';
+}
+
+/* ============================================================
+   STUDY
+   ============================================================ */
+function startSession(opts){
+  opts=opts||{};
+  var ids;
+  if(opts.ids && opts.ids.length){ ids=opts.ids.slice(); }
+  else {
+    var pool=state.items.slice();
+    if(opts.subject && opts.subject!=='All') pool=pool.filter(function(i){return i.subject===opts.subject;});
+    var due=pool.filter(isDue).sort(sortByPriority);
+    var rest=pool.filter(function(i){return !isDue(i);}).sort(sortByPriority);
+    var ordered=due.concat(rest);
+    var len=opts.length||state.settings.sessionLength;
+    ids=ordered.slice(0,len).map(function(i){return i.id;});
+  }
+  if(!ids.length){ showToast('Nothing to study','No concepts matched that selection.','amber','info'); return; }
+  state.session={
+    queue:ids, idx:0, stage:'question',
+    answerIndex:null, answerText:'', confidence:null, selfMark:null, feedback:null,
+    sessionId:'s'+Date.now(), startTime:Date.now(),
+    results:[]
+  };
+  state.view='study'; state.ui.sidebarOpen=false;
+  try{ if(location.hash!=='#/study'){ suppressHashRender=true; location.hash='#/study'; } }catch(e){}
+  render();
+}
+function sortByPriority(a,b){
+  var d=pOrder(a.priority)-pOrder(b.priority); if(d) return d;
+  return daysBetween(TODAY,parseISO(a.nextReview))-daysBetween(TODAY,parseISO(b.nextReview));
+}
+function currentItem(){ return itemById(state.session.queue[state.session.idx]); }
+
+function renderStudy(){
+  if(!state.session){
+    // config / launcher
+    var stats=computeStats(state.items);
+    var subs=['All'].concat(subjects());
+    return shell('study','Study Session','Focused, one concept at a time',
+      '<div class="study-wrap">'+
+      '<div class="card" style="padding:26px">'+
+        '<div class="m-ico ic-blue" style="width:52px;height:52px;margin-bottom:14px">'+icon('cap')+'</div>'+
+        '<h2 style="font-size:21px;font-weight:800;letter-spacing:-.02em">Begin a study session</h2>'+
+        '<p style="color:var(--muted);margin-top:8px;max-width:520px;line-height:1.55">You will answer each question from memory, rate your confidence, then receive feedback and a review recommendation. '+pluralConcepts(stats.due)+' are currently ready for review.</p>'+
+        '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:22px;align-items:flex-end">'+
+          '<div><label class="nav-label" style="padding:0 0 6px;display:block">Session length</label><div class="seg" role="group" aria-label="Session length">'+
+            [5,10,15].map(function(n){return '<button class="'+(state.settings.sessionLength===n?'on':'')+'" data-act="set-len" data-len="'+n+'">'+n+' questions</button>';}).join('')+'</div></div>'+
+          '<div><label class="nav-label" style="padding:0 0 6px;display:block" for="subjSel">Subject</label>'+
+            '<select class="sel" id="subjSel" data-act="set-default-subject">'+subs.map(function(s){return '<option value="'+esc(s)+'"'+(state.settings.defaultSubject===s?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select></div>'+
+          '<button class="btn btn-primary btn-lg" data-act="launch-session" style="margin-left:auto">'+icon('play')+'Start '+state.settings.sessionLength+'-question session</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="card" style="margin-top:16px;padding:20px"><div class="card-title" style="margin-bottom:12px">'+icon('info')+'What to expect</div>'+
+        '<div class="grid g-3">'+
+          miniStep('eyeOff','Answer hidden','The correct answer stays hidden until after you commit and rate your confidence.')+
+          miniStep('gauge','Confidence first','You rate low, medium, or high confidence before any feedback appears.')+
+          miniStep('compass','A clear reason','Each review recommendation comes with a plain-language reason.')+
+        '</div></div>'+
+      '</div>', false);
+  }
+  var s=state.session;
+  if(s.stage==='summary') return shell('study','Session Complete','Nice work', renderSummary());
+  var it=currentItem();
+  var total=s.queue.length, cur=s.idx+1;
+  var head='<div class="study-progress"><div class="sp-count">Question '+cur+' of '+total+'</div><div class="bar"><span style="width:'+progressPct(s.idx+(s.stage!=='question'?1:0),total)+'%"></span></div>'+
+    '<button class="btn btn-ghost btn-sm" data-act="exit-session" aria-label="Exit session">'+icon('x')+'Exit</button></div>';
+  var body;
+  if(s.stage==='question') body=studyQuestion(it,s);
+  else if(s.stage==='confidence') body=studyConfidence(it,s);
+  else if(s.stage==='selfmark') body=studySelfMark(it,s);
+  else body=studyFeedback(it,s);
+  return shell('study','Study Session','Question '+cur+' of '+total,'<div class="study-wrap">'+head+body+'</div>',false);
+}
+function miniStep(ic,t,d){
+  return '<div style="display:flex;gap:11px"><div class="m-ico ic-blue" style="width:34px;height:34px;flex:none">'+icon(ic)+'</div><div><div style="font-weight:700;font-size:13.5px">'+t+'</div><div style="font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:2px">'+d+'</div></div></div>';
+}
+function qMeta(it){
+  var diffTag = it.difficulty==='Hard'?'tag-red':it.difficulty==='Medium'?'tag-amber':'tag-green';
+  return '<div class="qmeta"><span class="tag tag-blue">'+icon(subjectIcon(it.subject))+esc(it.subject)+'</span>'+
+    '<span class="tag tag-slate">'+esc(it.topic)+'</span>'+
+    '<span class="tag '+diffTag+'">'+esc(it.difficulty)+'</span>'+
+    '<span class="tag tag-slate">'+icon(it.type==='mc'?'listChecks':'pencil')+(it.type==='mc'?'Multiple choice':'Short answer')+'</span>'+
+    (it.attempts>0?'<span class="tag tag-slate" style="margin-left:auto">'+icon('repeat')+'Attempt '+(it.attempts+1)+'</span>':'<span class="tag tag-blue" style="margin-left:auto">'+icon('sparkles')+'First attempt</span>')+'</div>';
+}
+function studyQuestion(it,s){
+  var input;
+  if(it.type==='mc'){
+    input=it.choices.map(function(c,i){
+      var sel=s.answerIndex===i;
+      return '<div class="opt'+(sel?' selected':'')+'" data-act="select-option" data-idx="'+i+'" role="button" tabindex="0" aria-pressed="'+sel+'">'+
+        '<span class="o-key">'+String.fromCharCode(65+i)+'</span><span class="o-txt">'+esc(c)+'</span>'+
+        (sel?'<span class="o-mark" style="color:var(--brand)">'+icon('checkCircle')+'</span>':'')+'</div>';
+    }).join('');
+  } else {
+    input='<textarea class="answerbox" id="answerBox" data-act="answer-input" placeholder="Type your answer from memory..." aria-label="Your answer">'+esc(s.answerText)+'</textarea>';
+  }
+  var canSubmit = it.type==='mc' ? s.answerIndex!==null : (s.answerText.trim().length>0);
+  return '<div class="qcard fade-in">'+qMeta(it)+
+    '<div class="qtext">'+esc(it.q)+'</div>'+
+    '<div class="qhint">'+icon('eyeOff')+' Answer from memory — the solution stays hidden until you submit and rate your confidence.</div>'+
+    '<div>'+input+'</div>'+
+    '<div class="study-foot"><span class="muted" style="font-size:12.5px">'+(it.type==='mc'?'Tip: press 1–'+it.choices.length+' to choose':'Recall as much as you can')+'</span><span class="spacer"></span>'+
+      '<button class="btn btn-primary btn-lg" data-act="submit-answer"'+(canSubmit?'':' disabled')+'>Submit answer'+icon('arrowRight')+'</button></div>'+
+  '</div>';
+}
+function studyConfidence(it,s){
+  var recap = it.type==='mc'
+    ? (s.answerIndex!=null?esc(it.choices[s.answerIndex]):'No answer')
+    : (s.answerText.trim()?esc(s.answerText.trim()):'No answer');
+  var opts=[
+    {k:'low',t:'Low confidence',d:'I was mostly guessing.',ic:'help'},
+    {k:'medium',t:'Medium confidence',d:'I had an idea, but was not completely certain.',ic:'gauge'},
+    {k:'high',t:'High confidence',d:'I felt confident in my answer.',ic:'shield'}
+  ];
+  return '<div class="qcard fade-in">'+qMeta(it)+
+    '<div style="background:var(--bg);border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;margin-bottom:20px">'+
+      '<div style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--muted);margin-bottom:4px">Your answer</div>'+
+      '<div style="font-weight:600">'+recap+'</div></div>'+
+    '<h3 style="font-size:18px;font-weight:800;letter-spacing:-.01em">How confident were you in your answer?</h3>'+
+    '<p style="color:var(--muted);font-size:13.5px;margin-top:4px">This is recorded before you see any feedback.</p>'+
+    '<div class="conf-grid" role="radiogroup" aria-label="Confidence level">'+
+      opts.map(function(o){var sel=s.confidence===o.k;return '<button class="conf-opt'+(sel?' selected':'')+'" data-act="select-conf" data-conf="'+o.k+'" role="radio" aria-checked="'+sel+'"><div class="c-ico">'+icon(o.ic)+'</div><div class="c-t">'+o.t+'</div><div class="c-d">'+o.d+'</div></button>';}).join('')+'</div>'+
+    '<div class="study-foot"><span class="muted" style="font-size:12.5px">Press 1 (low), 2 (medium), or 3 (high)</span><span class="spacer"></span>'+
+      '<button class="btn btn-primary btn-lg" data-act="confirm-conf"'+(s.confidence?'':' disabled')+'>'+(it.type==='short'?'See model answer':'See feedback')+icon('arrowRight')+'</button></div>'+
+  '</div>';
+}
+function studySelfMark(it,s){
+  return '<div class="qcard fade-in">'+qMeta(it)+
+    '<div class="fb-row" style="grid-template-columns:1fr">'+
+      '<div class="fb-cell"><div class="fb-lab">Your answer</div><div class="fb-v">'+(s.answerText.trim()?esc(s.answerText.trim()):'No answer')+'</div></div></div>'+
+    '<div class="explain" style="background:var(--green-bg);border-color:var(--green-line)"><div class="ex-h" style="color:#15803d">'+icon('checkCircle')+'Model answer</div><p>'+esc(it.answer)+'</p></div>'+
+    '<div class="explain"><div class="ex-h">'+icon('bulb')+'Explanation</div><p>'+esc(it.explanation)+'</p></div>'+
+    '<h3 style="font-size:16px;font-weight:800;margin-top:4px">How did your answer compare?</h3>'+
+    '<p style="color:var(--muted);font-size:13px;margin-top:3px">Be honest — this decides how soon the concept returns.</p>'+
+    '<div class="grid g-3" style="margin-top:12px">'+
+      selfMarkBtn('correct','Correct','check','green')+
+      selfMarkBtn('partial','Partially correct','activity','amber')+
+      selfMarkBtn('incorrect','Incorrect','x','red')+
+    '</div>'+
+    '<div class="study-foot"><span class="spacer"></span><button class="btn btn-primary btn-lg" data-act="confirm-selfmark"'+(s.selfMark?'':' disabled')+'>See result'+icon('arrowRight')+'</button></div>'+
+  '</div>';
+}
+function selfMarkBtn(k,label,ic,color){
+  var sel=state.session.selfMark===k;
+  var col={green:'var(--green)',amber:'var(--amber)',red:'var(--red)'}[color];
+  return '<button class="conf-opt'+(sel?' selected':'')+'" data-act="self-mark" data-mark="'+k+'" style="'+(sel?'border-color:'+col+';box-shadow:0 0 0 3px '+col+'22':'')+'"><div class="c-ico" style="'+(sel?'background:'+col+';color:#fff':'')+'">'+icon(ic)+'</div><div class="c-t" style="font-size:14px">'+label+'</div></button>';
+}
+function studyFeedback(it,s){
+  var f=s.feedback;
+  var learnerAns = it.type==='mc' ? (s.answerIndex!=null?it.choices[s.answerIndex]:'No answer') : (s.answerText.trim()||'No answer');
+  var correctAns = it.type==='mc' ? it.choices[it.answer] : it.answer;
+  var last = s.idx>=s.queue.length-1;
+  var mcOpts='';
+  if(it.type==='mc'){
+    mcOpts='<div style="margin-bottom:18px">'+it.choices.map(function(c,i){
+      var cls=''; var mark='';
+      if(i===it.answer){cls=' correct';mark='<span class="o-mark" style="color:var(--green)">'+icon('checkCircle')+'</span>';}
+      else if(i===s.answerIndex){cls=' wrong';mark='<span class="o-mark" style="color:var(--red)">'+icon('xCircle')+'</span>';}
+      return '<div class="opt disabled'+cls+'" style="margin-bottom:9px"><span class="o-key">'+String.fromCharCode(65+i)+'</span><span class="o-txt">'+esc(c)+'</span>'+mark+'</div>';
+    }).join('')+'</div>';
+  }
+  var confMatchNote='';
+  if(f.correct && s.confidence==='low') confMatchNote='<span class="tag tag-purple">'+icon('gauge')+'Correct but uncertain</span>';
+  if(!f.correct && s.confidence==='high') confMatchNote='<span class="tag tag-red">'+icon('alert')+'Confidence and accuracy do not match</span>';
+
+  var banner='<div class="fb-banner '+(f.correct?'fb-correct':'fb-wrong')+' fade-in"><div class="fb-ico">'+icon(f.correct?'checkCircle':'xCircle')+'</div>'+
+    '<div><div class="fb-t">'+(f.correct?(s.selfMark==='partial'?'Partially correct':'Correct'):'Incorrect')+'</div><div class="fb-s">'+esc(f.interp)+'</div></div>'+
+    '<div style="margin-left:auto;text-align:right">'+confTag(s.confidence)+'</div></div>';
+
+  var answers = it.type==='mc' ? mcOpts :
+    '<div class="fb-row"><div class="fb-cell '+(f.correct?'good':'bad')+'"><div class="fb-lab">Your answer</div><div class="fb-v">'+esc(learnerAns)+'</div></div>'+
+    '<div class="fb-cell good"><div class="fb-lab">Model answer</div><div class="fb-v">'+esc(correctAns)+'</div></div></div>';
+
+  var explain='<div class="explain"><div class="ex-h">'+icon('bulb')+'Explanation</div><p>'+esc(it.explanation)+'</p></div>';
+
+  var reco='<div class="reco"><div class="reco-top"><div class="m-ico ic-'+PRIORITY_META[f.priority].color+'" style="width:36px;height:36px">'+icon(PRIORITY_META[f.priority].icon)+'</div>'+
+    '<div><div style="font-weight:800;font-size:14px">Review recommendation</div><div style="font-size:12px;color:var(--muted)">Research-informed, not an exact prediction</div></div>'+
+    '<div style="margin-left:auto">'+(f.misconception?'<span class="tag tag-red">'+icon('alert')+'Possible misconception</span>':(f.mastered?'<span class="tag tag-green">'+icon('award')+'Mastered</span>':confMatchNote))+'</div></div>'+
+    '<div class="reco-body"><div class="reco-interp">'+esc(f.interp)+'</div><div class="reco-reason">'+esc(f.reason)+'</div>'+
+      '<div class="reco-grid">'+
+        '<div class="rg"><span class="l">Priority</span><span class="v">'+priorityBadge(f.priority)+'</span></div>'+
+        '<div class="rg"><span class="l">Next review</span><span class="v">'+relDue(f.nextReviewISO).text+'</span></div>'+
+        '<div class="rg"><span class="l">Your confidence</span><span class="v">'+CONF_LABEL[s.confidence]+'</span></div>'+
+      '</div></div></div>';
+
+  return '<div class="qcard fade-in">'+qMeta(it)+banner+answers+explain+reco+
+    '<div class="study-foot" style="flex-wrap:wrap"><button class="btn btn-ghost" data-act="review-explanation">'+icon('book')+'Review Explanation</button>'+
+      '<button class="btn btn-ghost" data-act="end-session">'+icon('grid')+'End Session</button>'+
+      '<span class="spacer"></span>'+
+      '<button class="btn btn-primary btn-lg" data-act="next-q">'+(last?'Finish Session':'Next Question')+icon('arrowRight')+'</button></div>'+
+  '</div>';
+}
+function renderSummary(){
+  var s=state.session;
+  var total=s.results.length;
+  var correct=s.results.filter(function(r){return r.correct;}).length;
+  var acc=total?Math.round(correct/total*100):0;
+  var confMap={low:33,medium:67,high:100};
+  var avgConf=total?Math.round(s.results.reduce(function(a,r){return a+confMap[r.confidence];},0)/total):0;
+  var mins=Math.max(1,Math.round((Date.now()-s.startTime)/60000));
+  var misc=s.results.filter(function(r){return !r.correct && r.confidence==='high';}).length;
+  return '<div class="study-wrap"><div class="card" style="padding:30px;text-align:center">'+
+    '<div class="m-ico ic-green" style="width:60px;height:60px;margin:0 auto 16px">'+icon('trophy')+'</div>'+
+    '<h2 style="font-size:24px;font-weight:800;letter-spacing:-.02em">Session complete</h2>'+
+    '<p style="color:var(--muted);margin-top:8px">You reviewed '+pluralConcepts(total)+' in about '+mins+' minute'+(mins>1?'s':'')+'. Your progress has been saved.</p>'+
+    '<div class="grid g-4" style="margin-top:24px;text-align:left">'+
+      metricCard({icon:'percent',color:'green',value:acc+'%',label:'Session accuracy'})+
+      metricCard({icon:'gauge',color:'purple',value:confLabelFromPct(avgConf),label:'Avg. confidence'})+
+      metricCard({icon:'check',color:'blue',value:correct+'/'+total,label:'Correct answers'})+
+      metricCard({icon:'alert',color:'red',value:misc,label:'Possible misconceptions'})+
+    '</div>'+
+    '<div style="display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap">'+
+      '<button class="btn btn-primary btn-lg" data-act="start-session">'+icon('repeat')+'Study again</button>'+
+      '<button class="btn btn-ghost btn-lg" data-act="nav" data-view="dashboard">'+icon('grid')+'Back to Dashboard</button>'+
+      '<button class="btn btn-ghost btn-lg" data-act="nav" data-view="progress">'+icon('chart')+'View Progress</button>'+
+    '</div></div></div>';
+}
+
+/* ============================================================
+   REVIEW QUEUE
+   ============================================================ */
+var QUEUE_FILTERS=[
+  {k:'all',label:'All',test:function(){return true;}},
+  {k:'due',label:'Due Today',test:function(i){return daysBetween(TODAY,parseISO(i.nextReview))===0 || isOverdue(i);}},
+  {k:'overdue',label:'Overdue',test:isOverdue},
+  {k:'highest',label:'Highest Priority',test:function(i){return i.priority==='Highest';}},
+  {k:'high',label:'High Priority',test:function(i){return i.priority==='High';}},
+  {k:'incorrect',label:'Incorrect',test:function(i){return i.attempts>0 && i.latestResult===false;}},
+  {k:'lowconf',label:'Low Confidence',test:isLowConf},
+  {k:'misconception',label:'Possible Misconceptions',test:isMisconception},
+  {k:'mastered',label:'Mastered',test:function(i){return i.mastered;}}
+];
+var QUEUE_SORTS=[
+  {k:'priority',label:'Priority'},
+  {k:'due',label:'Due Date'},
+  {k:'weakest',label:'Weakest First'},
+  {k:'subject',label:'Subject'},
+  {k:'attempts',label:'Most Attempts'},
+  {k:'recent',label:'Recently Reviewed'}
+];
+function queueItems(){
+  var f=QUEUE_FILTERS.filter(function(x){return x.k===state.ui.queueFilter;})[0]||QUEUE_FILTERS[0];
+  var arr=state.items.filter(f.test);
+  var sort=state.ui.queueSort;
+  arr.sort(function(a,b){
+    if(sort==='priority') return sortByPriority(a,b);
+    if(sort==='due') return daysBetween(TODAY,parseISO(a.nextReview))-daysBetween(TODAY,parseISO(b.nextReview));
+    if(sort==='weakest'){ var wa=weakness(a),wb=weakness(b); return wb-wa; }
+    if(sort==='subject') return a.subject.localeCompare(b.subject)|| a.topic.localeCompare(b.topic);
+    if(sort==='attempts') return b.attempts-a.attempts;
+    if(sort==='recent'){ return (b.lastReviewed||'').localeCompare(a.lastReviewed||''); }
+    return 0;
+  });
+  return arr;
+}
+function weakness(it){
+  var w=pOrder('Low')-pOrder(it.priority);
+  if(it.attempts>0 && it.latestResult===false) w+=2;
+  if(isMisconception(it)) w+=2;
+  if(isOverdue(it)) w+=1;
+  return w;
+}
+function renderQueue(){
+  var arr=queueItems();
+  var selCount=Object.keys(state.ui.selected).filter(function(k){return state.ui.selected[k];}).length;
+  var filters='<div class="filter-row" style="margin-bottom:14px">'+QUEUE_FILTERS.map(function(f){
+    var n=state.items.filter(f.test).length;
+    return '<button class="fchip'+(state.ui.queueFilter===f.k?' on':'')+'" data-act="queue-filter" data-filter="'+f.k+'">'+esc(f.label)+'<span class="fc-n">'+n+'</span></button>';
+  }).join('')+'</div>';
+  var sortBar='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px">'+
+    '<span class="muted" style="font-size:13px;font-weight:600">'+arr.length+' concept'+(arr.length===1?'':'s')+'</span>'+
+    '<div style="margin-left:auto;display:flex;align-items:center;gap:8px">'+
+      (selCount>0?'<button class="btn btn-primary btn-sm" data-act="start-custom">'+icon('play')+'Review '+selCount+' selected</button><button class="btn btn-ghost btn-sm" data-act="clear-select">Clear</button>':'')+
+      '<label class="muted" style="font-size:13px;font-weight:600" for="qsort">Sort</label>'+
+      '<select class="sel" id="qsort" data-act="queue-sort">'+QUEUE_SORTS.map(function(o){return '<option value="'+o.k+'"'+(state.ui.queueSort===o.k?' selected':'')+'>'+o.label+'</option>';}).join('')+'</select>'+
+    '</div></div>';
+  var list = arr.length
+    ? '<div class="list-flush">'+arr.map(function(it){return queueCard(it);}).join('')+'</div>'
+    : '<div class="card">'+emptyState('checkCircle','Nothing here right now', queueEmptyMsg())+'</div>';
+  return shell('queue','Review Queue','Organise and start focused reviews',
+    filters+sortBar+list, true);
+}
+function queueEmptyMsg(){
+  var map={due:'No concepts are due for review right now — you are all caught up.',overdue:'No overdue concepts. You are keeping up with your schedule.',
+    highest:'No highest-priority concepts. No likely misconceptions are waiting.',high:'No high-priority concepts are currently waiting.',
+    incorrect:'No recently incorrect concepts. Nice accuracy.',lowconf:'No low-confidence concepts right now.',
+    misconception:'No possible misconceptions detected. Confident answers are matching accuracy.',mastered:'No mastered concepts yet — keep reviewing to build mastery.',all:'No concepts match this view.'};
+  return map[state.ui.queueFilter]||'No concepts match this view.';
+}
+function queueCard(it){
+  var due=relDue(it.nextReview);
+  var preview = it.q.length>96?it.q.slice(0,96)+'…':it.q;
+  var reason = it.attempts>0
+    ? (isMisconception(it)?'Answered confidently but incorrectly — a possible misconception to correct.'
+      : it.latestResult===false?'Recently answered incorrectly — brought back soon for practice.'
+      : it.latestConfidence==='low'?'Correct but with low confidence — returns sooner while it is still fragile.'
+      : it.mastered?'Two confident correct reviews — returns after a longer interval to stay fresh.'
+      : 'On a comfortable review spacing based on your recent performance.')
+    : 'A new concept you have not attempted yet.';
+  var sel=state.ui.selected[it.id];
+  return '<div class="ritem'+(due.state==='overdue'?' overdue':'')+'" style="align-items:flex-start">'+
+    '<button class="icon-btn" style="width:32px;height:32px;border-radius:9px;margin-top:2px;'+(sel?'background:var(--brand);color:#fff;border-color:var(--brand)':'')+'" data-act="toggle-select" data-id="'+it.id+'" aria-label="Select concept" aria-pressed="'+(sel?'true':'false')+'">'+icon(sel?'check':'grid')+'</button>'+
+    '<div class="r-main">'+
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="tag tag-blue">'+icon(subjectIcon(it.subject))+esc(it.subject)+'</span><span class="r-topic" style="white-space:normal">'+esc(it.topic)+'</span>'+priorityBadge(it.priority)+'</div>'+
+      '<div style="font-size:13.5px;color:var(--ink-2);margin-top:7px;line-height:1.4">'+esc(preview)+'</div>'+
+      '<div class="r-meta" style="margin-top:9px">'+
+        '<span class="tag '+(due.state==='overdue'?'tag-red':due.state==='today'?'tag-amber':'tag-slate')+'">'+icon('clock')+due.text+'</span>'+
+        (it.attempts>0?resultTag(it.latestResult):'<span class="tag tag-blue">'+icon('sparkles')+'New</span>')+
+        (it.attempts>0?confTag(it.latestConfidence):'')+
+        '<span class="meta-dot"></span><span><b>'+it.attempts+'</b> attempt'+(it.attempts===1?'':'s')+'</span>'+
+      '</div>'+
+      '<div class="applied" style="margin-top:10px"><span style="color:var(--brand)">'+icon('info')+'</span><span>'+esc(reason)+'</span></div>'+
+    '</div>'+
+    '<button class="btn btn-soft btn-sm" style="margin-top:2px" data-act="review-item" data-id="'+it.id+'">'+icon('play')+'Review</button>'+
+  '</div>';
+}
+
+/* ============================================================
+   PROGRESS
+   ============================================================ */
+function renderProgress(){
+  var stats=computeStats(state.items);
+  var sessions=deriveSessions(state.items);
+  var streak=computeStreak(sessions);
+  var insights=generateInsights(state.items,stats);
+
+  var overall='<div class="grid g-4">'+
+    metricCard({icon:'clipboard',color:'blue',value:stats.questionsCompleted,label:'Questions Completed'})+
+    metricCard({icon:'percent',color:'green',value:stats.accuracy+'%',label:'Overall Accuracy'})+
+    metricCard({icon:'gauge',color:'purple',value:stats.avgConfidence+'%',label:'Average Confidence'})+
+    metricCard({icon:'award',color:'green',value:stats.mastered,label:'Concepts Mastered'})+
+    metricCard({icon:'calCheck',color:'amber',value:stats.due,label:'Concepts Due'})+
+    metricCard({icon:'alert',color:'red',value:stats.misconceptions,label:'Possible Misconceptions'})+
+    metricCard({icon:'flame',color:'amber',value:streak,label:'Current Streak (days)'})+
+    metricCard({icon:'repeat',color:'slate',value:sessions.length,label:'Sessions Completed'})+
+  '</div>';
+
+  // matrix
+  var m=stats.matrix;
+  var matrix='<div class="card"><div class="card-head"><div class="card-title">'+icon('spread')+'Accuracy vs. Confidence</div><span class="tag tag-purple">'+icon('gauge')+'Metacognition</span></div><div class="card-body">'+
+    '<div class="matrix">'+
+      '<div></div><div class="mh">High confidence</div><div class="mh">Low confidence</div>'+
+      '<div class="rl">Correct</div>'+
+        '<div class="mcell mc-green"><span class="mc-n">'+m.ch+'</span><span class="mc-l">Correct + High</span><span class="mc-d">Relatively secure knowledge</span></div>'+
+        '<div class="mcell mc-purple"><span class="mc-n">'+m.cl+'</span><span class="mc-l">Correct + Low</span><span class="mc-d">Uncertain knowledge</span></div>'+
+      '<div class="rl">Incorrect</div>'+
+        '<div class="mcell mc-red"><span class="mc-n">'+m.ih+'</span><span class="mc-l">Incorrect + High</span><span class="mc-d">Possible misconception</span></div>'+
+        '<div class="mcell mc-amber"><span class="mc-n">'+m.il+'</span><span class="mc-l">Incorrect + Low</span><span class="mc-d">Recognised knowledge gap</span></div>'+
+    '</div>'+
+    '<p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.45">Medium-confidence answers are tracked separately: '+m.cm+' correct and '+m.im+' incorrect. High-confidence errors matter most — they signal beliefs that feel right but are not.</p>'+
+  '</div></div>';
+
+  // over time chart (accuracy + confidence)
+  var accPts=sessions.map(function(s){return {x:fmtDate(s.date),y:s.accuracy};});
+  var confPts=sessions.map(function(s){return {x:fmtDate(s.date),y:s.confidence};});
+  var timeChart='<div class="card"><div class="card-head"><div class="card-title">'+icon('activity')+'Accuracy &amp; Confidence Over Time</div></div><div class="card-body">'+
+    (sessions.length?lineChart([{points:accPts,color:'#2563eb',area:true},{points:confPts,color:'#7c3aed'}],{aria:'Accuracy and confidence over time',h:220})+
+    '<div class="legend"><span class="lg"><i style="background:#2563eb"></i>Accuracy</span><span class="lg"><i style="background:#7c3aed"></i>Confidence</span></div>'
+    :emptyState('chart','No sessions yet','Complete a study session to see trends over time.'))+'</div></div>';
+
+  // subject breakdown
+  var subjBreak='<div class="card"><div class="card-head"><div class="card-title">'+icon('flask')+'Subject Breakdown</div></div><div class="card-body">'+
+    (stats.subjectStats.length? stats.subjectStats.map(function(s){
+      var col=s.accuracy>=80?'var(--green)':s.accuracy>=60?'var(--brand)':'var(--amber)';
+      return '<div class="subj-row"><div class="s-name">'+esc(s.subject)+'</div>'+
+        '<div class="s-bar mini-bar"><span style="width:'+s.accuracy+'%;background:'+col+'"></span></div>'+
+        '<div class="s-pct">'+s.accuracy+'%</div>'+
+        '<span class="muted" style="font-size:12px;min-width:78px;text-align:right">'+s.attempts+' attempts</span></div>';
+    }).join('') : emptyState('flask','No subject data','Attempt questions to see per-subject progress.'))+'</div></div>';
+
+  // priority breakdown bar
+  var priData=PRIORITIES.map(function(p){var m=PRIORITY_META[p];var col={red:'#dc2626',amber:'#d97706',blue:'#2563eb',green:'#16a34a'}[m.color];return {label:p==='Medium-high'?'Med-high':p,value:stats.priority[p]||0,color:col};});
+  var priBreak='<div class="card"><div class="card-head"><div class="card-title">'+icon('layers')+'Concepts by Priority</div></div><div class="card-body">'+barChart(priData,{aria:'Concepts by priority',h:200})+'</div></div>';
+
+  // mastery table
+  var attempted=state.items.filter(function(i){return i.attempts>0;}).sort(sortByPriority);
+  var masteryTable='<div class="card"><div class="card-head"><div class="card-title">'+icon('layoutList')+'Concept Mastery</div><span class="muted" style="font-size:12.5px">'+attempted.length+' attempted</span></div><div class="card-body tight"><div class="tbl-wrap"><table class="tbl">'+
+    '<thead><tr><th>Subject</th><th>Concept</th><th>Attempts</th><th>Latest</th><th>Confidence</th><th>Priority</th><th>Next Review</th></tr></thead><tbody>'+
+    (attempted.length? attempted.map(function(it){
+      return '<tr><td class="cell-strong">'+esc(it.subject)+'</td><td>'+esc(it.topic)+'</td><td>'+it.attempts+'</td>'+
+        '<td>'+(it.latestResult?'<span class="tag tag-green">'+icon('check')+'Correct</span>':'<span class="tag tag-red">'+icon('x')+'Incorrect</span>')+'</td>'+
+        '<td>'+CONF_LABEL[it.latestConfidence]+'</td><td>'+priorityBadge(it.priority)+'</td><td>'+relDue(it.nextReview).text+'</td></tr>';
+    }).join('') : '<tr><td colspan="7">'+emptyState('layoutList','No attempts yet','Complete a session to populate your mastery table.')+'</td></tr>')+
+    '</tbody></table></div></div></div>';
+
+  // session history
+  var histTable='<div class="card"><div class="card-head"><div class="card-title">'+icon('calendar')+'Session History</div></div><div class="card-body tight"><div class="tbl-wrap"><table class="tbl">'+
+    '<thead><tr><th>Date</th><th>Questions</th><th>Accuracy</th><th>Avg. Confidence</th><th>Duration</th></tr></thead><tbody>'+
+    (sessions.length? sessions.slice().reverse().map(function(s){
+      return '<tr><td class="cell-strong">'+parseISO(s.date).toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</td><td>'+s.count+'</td><td>'+s.accuracy+'%</td><td>'+confLabelFromPct(s.confidence)+' ('+s.confidence+'%)</td><td>~'+s.duration+' min</td></tr>';
+    }).join('') : '<tr><td colspan="5">'+emptyState('calendar','No sessions yet','Your completed sessions will be listed here.')+'</td></tr>')+
+    '</tbody></table></div></div></div>';
+
+  // insights + export
+  var insightCard='<div class="card"><div class="card-head"><div class="card-title">'+icon('bulb')+'Recent Learning Insights</div></div><div class="card-body"><div class="list-flush">'+
+    (insights.length? insights.map(function(i){var col={red:'ic-red',green:'ic-green',blue:'ic-blue',purple:'ic-purple',amber:'ic-amber'}[i.tone];return '<div class="insight"><div class="i-ico '+col+'">'+icon(i.icon)+'</div><div class="i-txt">'+i.text+'</div></div>';}).join('') : emptyState('bulb','No insights yet','Study to generate insights from your data.'))+
+    '</div></div></div>';
+  var exportCard='<div class="card" style="padding:18px"><div class="card-title" style="margin-bottom:6px">'+icon('download')+'Export your progress</div>'+
+    '<p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px">Download a snapshot of your study data to keep or import later.</p>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="export-json">'+icon('download')+'Export JSON</button><button class="btn btn-ghost btn-sm" data-act="export-csv">'+icon('download')+'Export CSV</button></div></div>';
+
+  return overall+
+    '<div class="grid g-2" style="margin-top:16px">'+matrix+timeChart+'</div>'+
+    '<div class="grid g-2" style="margin-top:16px">'+subjBreak+priBreak+'</div>'+
+    '<div style="margin-top:16px">'+masteryTable+'</div>'+
+    '<div class="grid g-2" style="margin-top:16px;align-items:start">'+histTable+'<div class="stack">'+insightCard+exportCard+'</div></div>';
+}
+
+/* ============================================================
+   RESEARCH BASIS
+   ============================================================ */
+function renderResearch(){
+  var stats=computeStats(state.items);var m=stats.matrix;
+  var head='<div class="card" style="padding:26px;background:linear-gradient(120deg,#eff6ff,#fff);border-color:var(--brand-100)">'+
+    '<span class="eyebrow">Why NeuroLearn works this way</span>'+
+    '<h2 style="font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:8px">The research behind the platform</h2>'+
+    '<p style="color:var(--ink-2);font-size:15px;margin-top:10px;max-width:660px;line-height:1.6">Every part of the study loop maps to an established idea about how people learn and remember. The summaries below are written in plain language. Review timing is always presented as a recommendation, not a biological prediction.</p></div>';
+
+  var cards='<div class="grid g-2" style="margin-top:16px;align-items:start">'+
+    researchCard('eye','ic-blue','Attention &amp; Memory Encoding','Focused attention','Attention helps select which information gets deeper processing, and forming a memory involves wider networks across the brain — not a single spot. Splitting focus weakens what actually gets encoded.',null,'NeuroLearn shows <b>one main question at a time</b> and keeps secondary controls quiet, reducing distraction during recall.')+
+    researchCard('target','ic-green','Retrieval Practice','Active recall','Trying to recall information — before seeing the answer — strengthens later access to it far more than rereading. The effort of retrieval is what builds durable memory.',{n:'~61% vs ~40%',d:'Roediger &amp; Karpicke (2006): about 61% recall after one week with repeated retrieval, versus about 40% with repeated study.'},'You always <b>answer from memory first</b>; the correct answer stays hidden until you commit.')+
+    researchCard('repeat','ic-amber','Spaced Learning','Distributed review','Spreading review out over time produces stronger long-term retention than cramming. Weaker and stronger material should not always return at the same interval.',null,'Weaker concepts return <b>sooner</b> and stronger ones <b>later</b>, using a transparent rule-based schedule.')+
+    researchCard('checkCircle','ic-purple','Corrective Feedback','Learning from errors','Feedback corrects the specific errors that retrieval reveals. It works best when it includes a brief explanation of why an answer is right — not just a correct/incorrect label.',null,'Every answer is followed by your response, the correct answer, and a <b>short explanation</b>.')+
+  '</div>';
+
+  var metaCard='<div class="card" style="margin-top:16px;padding:24px">'+
+    '<div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap"><div class="rc-ico ic-purple" style="margin:0">'+icon('gauge')+'</div>'+
+    '<div style="flex:1;min-width:260px"><h3 style="font-size:18px;font-weight:800">Metacognition</h3><div class="rc-tag">Knowing what you know</div>'+
+    '<p style="font-size:14px;color:var(--ink-2);line-height:1.6;margin-top:10px">Confidence is not the same as accuracy. A correct answer given with low confidence may reflect a lucky guess or fragile memory, while an <b>incorrect answer given with high confidence</b> can signal a possible misconception — a belief that feels right but is not. Tracking both together tells you more than either alone.</p></div></div>'+
+    '<div class="matrix" style="margin-top:20px">'+
+      '<div></div><div class="mh">High confidence</div><div class="mh">Low confidence</div>'+
+      '<div class="rl">Correct</div>'+
+        '<div class="mcell mc-green"><span class="mc-n">'+m.ch+'</span><span class="mc-l">Correct + High</span><span class="mc-d">Relatively secure knowledge</span></div>'+
+        '<div class="mcell mc-purple"><span class="mc-n">'+m.cl+'</span><span class="mc-l">Correct + Low</span><span class="mc-d">Uncertain knowledge</span></div>'+
+      '<div class="rl">Incorrect</div>'+
+        '<div class="mcell mc-red"><span class="mc-n">'+m.ih+'</span><span class="mc-l">Incorrect + High</span><span class="mc-d">Possible misconception</span></div>'+
+        '<div class="mcell mc-amber"><span class="mc-n">'+m.il+'</span><span class="mc-l">Incorrect + Low</span><span class="mc-d">Recognised knowledge gap</span></div>'+
+    '</div><p style="font-size:12.5px;color:var(--muted);margin-top:12px">Live counts from your current session data.</p></div>';
+
+  var sources='<div class="card" style="margin-top:16px;padding:22px"><div class="card-title" style="margin-bottom:12px">'+icon('book')+'Sources</div>'+
+    '<div style="display:flex;flex-direction:column;gap:10px">'+
+      sourceRow('Roediger, H. L., &amp; Karpicke, J. D. (2006).','Test-enhanced learning: Taking memory tests improves long-term retention. Psychological Science, 17(3), 249–255.')+
+      sourceRow('Cepeda, N. J., et al. (2006).','Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin, 132(3), 354–380.')+
+      sourceRow('Karpicke, J. D., &amp; Blunt, J. R. (2011).','Retrieval practice produces more learning than elaborative studying with concept mapping. Science, 331(6018), 772–775.')+
+      sourceRow('Metcalfe, J. (2017).','Learning from errors. Annual Review of Psychology, 68, 465–489.')+
+    '</div>'+
+    '<p style="font-size:12px;color:var(--muted);margin-top:14px;line-height:1.5">NeuroLearn is an educational study tool. It does not make medical or diagnostic claims, and review intervals are recommendations rather than exact predictions.</p></div>';
+
+  return head+cards+metaCard+sources;
+}
+function researchCard(ic,cls,title,tag,body,stat,applied){
+  return '<div class="rc"><div class="rc-ico '+cls+'">'+icon(ic)+'</div><h3>'+title+'</h3><div class="rc-tag">'+tag+'</div><p>'+body+'</p>'+
+    (stat?'<div class="rc-stat"><div class="n">'+stat.n+'</div><div class="d">'+stat.d+'</div></div>':'')+
+    (applied?'<div class="applied"><span>'+icon('check')+'</span><span><b>In NeuroLearn:</b> '+applied+'</span></div>':'')+'</div>';
+}
+function sourceRow(a,b){
+  return '<div style="display:flex;gap:10px"><span style="color:var(--brand);margin-top:2px">'+icon('book')+'</span><div style="font-size:13px;line-height:1.5"><b>'+a+'</b> <span class="muted">'+b+'</span></div></div>';
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+function renderSettings(){
+  var subs=['All'].concat(subjects());
+  var st=state.settings;
+  var prefs='<div class="card"><div class="card-head"><div class="card-title">'+icon('settings')+'Study Preferences</div></div><div class="card-body">'+
+    '<div class="set-row"><div class="s-info"><h4>Session length</h4><p>How many questions to include in a study session.</p></div>'+
+      '<div class="seg">'+[5,10,15].map(function(n){return '<button class="'+(st.sessionLength===n?'on':'')+'" data-act="set-len" data-len="'+n+'">'+n+'</button>';}).join('')+'</div></div>'+
+    '<div class="set-row"><div class="s-info"><h4>Default subject</h4><p>The subject pre-selected when you start a session.</p></div>'+
+      '<select class="sel" data-act="set-default-subject">'+subs.map(function(s){return '<option value="'+esc(s)+'"'+(st.defaultSubject===s?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select></div>'+
+    '<div class="set-row"><div class="s-info"><h4>Show explanations automatically</h4><p>Reveal the explanation as soon as feedback appears.</p></div>'+toggle('autoExplain',st.autoExplain)+'</div>'+
+    '<div class="set-row"><div class="s-info"><h4>Reduced motion</h4><p>Minimise animations and transitions across the app.</p></div>'+toggle('reducedMotion',st.reducedMotion)+'</div>'+
+    '<div class="set-row"><div class="s-info"><h4>Sound effects</h4><p>Play a soft tone when an answer is marked correct or incorrect.</p></div>'+toggle('soundEffects',st.soundEffects)+'</div>'+
+  '</div></div>';
+
+  var data='<div class="card" style="margin-top:16px"><div class="card-head"><div class="card-title">'+icon('layers')+'Your Data</div></div><div class="card-body">'+
+    '<div class="set-row"><div class="s-info"><h4>Export progress</h4><p>Download all your study data as a JSON file.</p></div><button class="btn btn-ghost btn-sm" data-act="export-json">'+icon('download')+'Export</button></div>'+
+    '<div class="set-row"><div class="s-info"><h4>Import progress</h4><p>Restore study data from a previously exported JSON file.</p></div><button class="btn btn-ghost btn-sm" data-act="import-json">'+icon('upload')+'Import</button><input type="file" id="importFile" accept="application/json,.json" style="display:none"></div>'+
+  '</div></div>';
+
+  var danger='<div class="card" style="margin-top:16px;border-color:var(--red-line)"><div class="card-head" style="border-color:var(--red-line)"><div class="card-title" style="color:var(--red)">'+icon('alert')+'Reset &amp; Danger Zone</div></div><div class="card-body">'+
+    '<div class="set-row"><div class="s-info"><h4>Reset progress</h4><p>Clear all attempts, confidence, and schedules but keep the questions.</p></div><button class="btn btn-danger btn-sm" data-act="reset-progress">'+icon('refresh')+'Reset progress</button></div>'+
+    '<div class="set-row"><div class="s-info"><h4>Reset demo data</h4><p>Restore the original demo questions and realistic sample history.</p></div><button class="btn btn-danger btn-sm" data-act="reset-demo">'+icon('refresh')+'Reset demo</button></div>'+
+    '<div class="set-row"><div class="s-info"><h4>Clear local storage</h4><p>Remove everything NeuroLearn has saved in this browser, then reload fresh demo data.</p></div><button class="btn btn-danger btn-sm" data-act="clear-storage">'+icon('trash')+'Clear storage</button></div>'+
+  '</div></div>';
+
+  var about='<div class="card" style="margin-top:16px;padding:18px"><div style="display:flex;gap:12px;align-items:center"><div class="brand-mark" style="width:40px;height:40px">'+icon('brain')+'</div><div><div style="font-weight:800">NeuroLearn</div><div class="muted" style="font-size:12.5px">Study with the science of memory · Runs entirely in your browser · Progress saved locally</div></div></div></div>';
+
+  return prefs+data+danger+about;
+}
+function toggle(key,on){
+  return '<button class="switch'+(on?' on':'')+'" data-act="toggle-setting" data-key="'+key+'" role="switch" aria-checked="'+(on?'true':'false')+'" aria-label="Toggle"></button>';
+}
+
+/* ============================================================
+   ROOT RENDER
+   ============================================================ */
+function errorCard(e){
+  var msg=(e&&e.message)?e.message:String(e);
+  return '<div class="card" style="padding:24px;max-width:640px;margin:20px auto">'+
+    '<div class="m-ico ic-amber" style="width:44px;height:44px;margin-bottom:12px">'+icon('alert')+'</div>'+
+    '<h3 style="font-size:17px;font-weight:800">This section hit a snag</h3>'+
+    '<p style="color:var(--muted);font-size:13.5px;margin-top:8px;line-height:1.5">The rest of the app still works — use the menu to switch pages. If this keeps happening, the message below helps pinpoint it:</p>'+
+    '<pre style="margin-top:12px;background:var(--slate-bg);border-radius:10px;padding:12px;font-size:12px;white-space:pre-wrap;color:var(--ink-2);overflow:auto">'+esc(msg)+'</pre></div>';
+}
+function safeContent(fn){ try{ return fn(); }catch(e){ return errorCard(e); } }
+function render(){
+  try{ document.body.classList.toggle('reduce-motion', !!state.settings.reducedMotion); }catch(e){}
+  var app=$('#app'); if(!app) return;
+  var v=state.view;
+  if(v==='landing'){
+    try{ app.innerHTML=renderLanding(); }catch(e){ app.innerHTML=errorCard(e); }
+    try{ window.scrollTo(0,0); }catch(e){} return;
+  }
+  var html;
+  try{
+    if(v==='dashboard') html=shell('dashboard','Dashboard','Your study overview',safeContent(renderDashboard),false);
+    else if(v==='study') html=renderStudy();
+    else if(v==='queue') html=renderQueue();
+    else if(v==='progress') html=shell('progress','Progress','Your learning over time',safeContent(renderProgress),true);
+    else if(v==='research') html=shell('research','Research Basis','The science behind NeuroLearn',safeContent(renderResearch),false);
+    else if(v==='settings') html=shell('settings','Settings','Preferences and data',safeContent(renderSettings),false);
+    else html=shell('dashboard','Dashboard','',safeContent(renderDashboard),false);
+  }catch(e){
+    try{ html=shell(v,'NeuroLearn','',errorCard(e),false); }catch(e2){ html=errorCard(e); }
+  }
+  app.innerHTML=html;
+  if(v!=='study'){ try{ window.scrollTo(0,0); }catch(e){} }
+}
+/* ============================================================
+   NeuroLearn — study transitions, events, routing, init
+   ============================================================ */
+
+/* ---------- study transitions ---------- */
+function submitAnswer(){
+  var s=state.session, it=currentItem();
+  var ok = it.type==='mc' ? s.answerIndex!=null : s.answerText.trim().length>0;
+  if(!ok) return;
+  s.stage='confidence'; render();
+}
+function afterConfidence(){
+  var s=state.session, it=currentItem();
+  if(!s.confidence) return;
+  if(it.type==='short'){ s.stage='selfmark'; render(); }
+  else commitAnswer();
+}
+function commitAnswer(){
+  var s=state.session, it=currentItem();
+  var correct = it.type==='mc' ? (s.answerIndex===it.answer) : (s.selfMark==='correct');
+  var f=scheduleReview(it, correct, s.confidence, iso(TODAY), s.sessionId);
+  s.feedback=f;
+  s.results.push({id:it.id, correct:correct, confidence:s.confidence});
+  s.stage='feedback';
+  saveState();
+  beep(correct?'correct':'wrong');
+  render();
+  if(f.misconception) showToast('Possible misconception flagged','A confident answer was incorrect — this concept returns very soon.','red','alert');
+  else if(f.mastered) showToast('Concept mastered','Two confident, correct reviews in a row.','green','award');
+}
+function nextQ(){
+  var s=state.session;
+  s.idx++;
+  if(s.idx>=s.queue.length){ s.stage='summary'; }
+  else { s.stage='question'; s.answerIndex=null; s.answerText=''; s.confidence=null; s.selfMark=null; s.feedback=null; }
+  render();
+}
+
+/* ---------- routing ---------- */
+var APP_VIEWS=['dashboard','study','queue','progress','research','settings'];
+var suppressHashRender=false;
+function navTo(view){
+  state.ui.sidebarOpen=false;
+  state.view=view;
+  var target=(view==='landing')?'#/':'#/'+view;
+  try{ if(location.hash!==target){ suppressHashRender=true; location.hash=target; } }catch(e){}
+  render();
+}
+function applyHash(){
+  if(suppressHashRender){ suppressHashRender=false; return; }
+  var h=''; try{ h=(location.hash||'').replace('#/','').replace('#',''); }catch(e){}
+  if(!h||h==='home'||h==='landing') state.view='landing';
+  else if(APP_VIEWS.indexOf(h)>=0) state.view=h;
+  else state.view='dashboard';
+  render();
+}
+
+/* ---------- data ops ---------- */
+function download(filename, text, type){
+  var blob=new Blob([text],{type:type||'text/plain'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+function exportJSON(){
+  download('neurolearn-progress.json', JSON.stringify({app:'NeuroLearn',version:1,exported:iso(TODAY),settings:state.settings,items:state.items},null,2),'application/json');
+  showToast('Progress exported','Saved as neurolearn-progress.json','green','download');
+}
+function exportCSV(){
+  var head=['ID','Subject','Topic','Difficulty','Type','Attempts','Latest Result','Latest Confidence','Priority','Next Review','Mastered'];
+  var rows=state.items.map(function(it){
+    return [it.id,it.subject,it.topic,it.difficulty,it.type,it.attempts,
+      it.latestResult==null?'':(it.latestResult?'Correct':'Incorrect'),
+      it.latestConfidence?CONF_LABEL[it.latestConfidence]:'',
+      it.priority,it.nextReview,it.mastered?'Yes':'No'
+    ].map(function(v){var str=String(v);return /[",\n]/.test(str)?'"'+str.replace(/"/g,'""')+'"':str;}).join(',');
+  });
+  download('neurolearn-progress.csv',[head.join(',')].concat(rows).join('\n'),'text/csv');
+  showToast('Progress exported','Saved as neurolearn-progress.csv','green','download');
+}
+function handleImportFile(e){
+  var file=e.target.files&&e.target.files[0]; if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var data=JSON.parse(reader.result);
+      if(!data.items||!Array.isArray(data.items)||!data.items.length) throw 0;
+      state.items=data.items;
+      if(data.settings) state.settings=Object.assign({},DEFAULT_SETTINGS,data.settings);
+      saveState(); render();
+      showToast('Progress imported','Your study data has been restored.','green','upload');
+    }catch(err){ showToast('Import failed','That file was not a valid NeuroLearn export.','red','alert'); }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+function resetProgress(){
+  state.items.forEach(function(it){
+    it.history=[]; it.attempts=0; it.latestResult=null; it.latestConfidence=null;
+    it.priority='Medium'; it.nextReview=iso(TODAY); it.lastReviewed=null; it.mastered=false; it.misconception=false;
+  });
+  saveState(); render();
+  showToast('Progress reset','All attempts cleared. Questions kept.','amber','refresh');
+}
+
+/* ---------- action dispatch ---------- */
+function handleAction(act, el, e){
+  var s=state.session;
+  switch(act){
+    case 'nav': navTo(el.dataset.view); break;
+    case 'try-demo': navTo('dashboard'); break;
+    case 'scroll': { var t=document.getElementById(el.dataset.target); if(t) t.scrollIntoView({behavior:state.settings.reducedMotion?'auto':'smooth',block:'start'}); break; }
+    case 'toggle-sidebar': state.ui.sidebarOpen=!state.ui.sidebarOpen; render(); break;
+    case 'close-sidebar': state.ui.sidebarOpen=false; render(); break;
+
+    case 'start-session':
+    case 'continue-studying':
+      state.session=null; startSession({subject:state.settings.defaultSubject}); break;
+    case 'launch-session':
+      startSession({subject:state.settings.defaultSubject, length:state.settings.sessionLength}); break;
+    case 'set-len': state.settings.sessionLength=+el.dataset.len; saveState(); render(); break;
+
+    case 'select-option': if(s){ s.answerIndex=+el.dataset.idx; render(); } break;
+    case 'submit-answer': submitAnswer(); break;
+    case 'select-conf': if(s){ s.confidence=el.dataset.conf; render(); } break;
+    case 'confirm-conf': afterConfidence(); break;
+    case 'self-mark': if(s){ s.selfMark=el.dataset.mark; render(); } break;
+    case 'confirm-selfmark': commitAnswer(); break;
+    case 'next-q': nextQ(); break;
+    case 'end-session': if(s){ s.stage='summary'; render(); } break;
+    case 'review-explanation': {
+      if(!s||!s.feedback) break; var it=currentItem();
+      openModal({title:it.topic+' · '+it.subject, icon:'bulb', tone:'blue', single:true,
+        body:'<b>Explanation.</b> '+esc(it.explanation)+'<br><br><b>Why it is being reviewed.</b> '+esc(s.feedback.reason),
+        confirmText:'Got it'});
+      break;
+    }
+    case 'exit-session':
+      openModal({title:'Exit this session?', icon:'alert', tone:'amber',
+        body:'Answers you have already submitted are saved. Unanswered questions in this session will simply be skipped for now.',
+        confirmText:'Exit session', cancelText:'Keep studying',
+        onConfirm:function(){ state.session=null; navTo('dashboard'); }});
+      break;
+
+    case 'review-item': state.session=null; startSession({ids:[el.dataset.id]}); break;
+    case 'toggle-select': { var id=el.dataset.id; state.ui.selected[id]=!state.ui.selected[id]; render(); break; }
+    case 'clear-select': state.ui.selected={}; render(); break;
+    case 'start-custom': {
+      var ids=Object.keys(state.ui.selected).filter(function(k){return state.ui.selected[k];});
+      state.ui.selected={}; state.session=null; startSession({ids:ids}); break;
+    }
+    case 'queue-filter': state.ui.queueFilter=el.dataset.filter; render(); break;
+
+    case 'toggle-setting': {
+      var key=el.dataset.key; state.settings[key]=!state.settings[key]; saveState(); render();
+      if(key==='soundEffects' && state.settings[key]) beep('correct');
+      break;
+    }
+    case 'export-json': exportJSON(); break;
+    case 'export-csv': exportCSV(); break;
+    case 'import-json': { var f=document.getElementById('importFile'); if(f) f.click(); break; }
+    case 'reset-progress':
+      openModal({title:'Reset all progress?', icon:'refresh', tone:'red', danger:true,
+        body:'This clears every attempt, confidence rating, and review schedule. Your questions stay, but the dashboard and charts will start empty. This cannot be undone.',
+        confirmText:'Reset progress', onConfirm:resetProgress}); break;
+    case 'reset-demo':
+      openModal({title:'Reset demo data?', icon:'refresh', tone:'red', danger:true,
+        body:'This restores the original demo questions and realistic sample history, replacing your current progress.',
+        confirmText:'Reset demo', onConfirm:function(){ seedDemo(); render(); showToast('Demo data restored','Sample questions and history reloaded.','blue','refresh'); }}); break;
+    case 'clear-storage':
+      openModal({title:'Clear local storage?', icon:'trash', tone:'red', danger:true,
+        body:'This removes everything NeuroLearn has saved in this browser, then reloads fresh demo data. This cannot be undone.',
+        confirmText:'Clear storage', onConfirm:function(){ try{localStorage.removeItem(STORAGE_KEY);}catch(e){} seedDemo(); render(); showToast('Local storage cleared','Fresh demo data loaded.','amber','trash'); }}); break;
+
+    case 'close-modal': case 'modal-backdrop': closeModal(); break;
+    case 'confirm-modal': confirmModal(); break;
+  }
+}
+function confirmModal(){ var fn=pendingConfirm; closeModal(); if(fn) fn(); }
+
+/* single-button modal support (extends earlier openModal via re-render) */
+(function patchModalSingle(){
+  var _open=openModal;
+  openModal=function(o){
+    _open(o);
+    if(o.single){ var root=$('#modalRoot'); var c=root.querySelector('[data-act="close-modal"]'); if(c) c.style.display='none'; }
+  };
+})();
+
+/* ---------- delegated listeners ---------- */
+function closestAct(node){
+  // manual walk (works for SVG targets where .closest may be unavailable in older WebKit)
+  while(node && node!==document){
+    if(node.getAttribute && node.getAttribute('data-act')!=null) return node;
+    node=node.parentNode;
+  }
+  return null;
+}
+document.addEventListener('click', function(e){
+  var el=closestAct(e.target); if(!el) return;
+  var act=el.getAttribute('data-act');
+  if(act==='modal-backdrop' && e.target!==el) return;
+  try{ handleAction(act, el, e); }
+  catch(err){ try{ showToast('Something went wrong','Please try again.','red','alert'); }catch(_){} }
+});
+document.addEventListener('input', function(e){
+  var el=e.target.closest('[data-act]'); if(!el) return;
+  if(el.dataset.act==='answer-input' && state.session){
+    state.session.answerText=el.value;
+    var b=document.querySelector('[data-act="submit-answer"]');
+    if(b) b.disabled = el.value.trim().length===0;
+  }
+});
+document.addEventListener('change', function(e){
+  var el=e.target;
+  if(el.id==='importFile'){ handleImportFile(e); return; }
+  var a=el.closest?el.closest('[data-act]'):null; if(!a) return;
+  if(a.dataset.act==='set-default-subject'){ state.settings.defaultSubject=el.value; saveState(); }
+  else if(a.dataset.act==='queue-sort'){ state.ui.queueSort=el.value; render(); }
+});
+document.addEventListener('keydown', function(e){
+  var modalOpen=$('#modalRoot').children.length>0;
+  if(modalOpen){
+    if(e.key==='Escape'){ closeModal(); return; }
+    if(e.key==='Enter'){ e.preventDefault(); confirmModal(); return; }
+    return;
+  }
+  var t=e.target;
+  // activate custom clickable elements with keyboard
+  if((e.key==='Enter'||e.key===' ') && t && t.dataset && t.dataset.act && !/^(BUTTON|INPUT|TEXTAREA|SELECT)$/.test(t.tagName)){
+    e.preventDefault(); t.click(); return;
+  }
+  if(e.key==='Escape' && state.ui.sidebarOpen){ state.ui.sidebarOpen=false; render(); return; }
+
+  if(state.view==='study' && state.session){
+    var s=state.session;
+    var inField=/^(TEXTAREA|INPUT|SELECT)$/.test((document.activeElement||{}).tagName||'');
+    if(s.stage==='question'){
+      var it=currentItem();
+      if(it.type==='mc' && !inField && /^[1-9]$/.test(e.key)){ var i=+e.key-1; if(i<it.choices.length){ s.answerIndex=i; render(); } }
+      else if(e.key==='Enter'){
+        if(it.type==='mc' && s.answerIndex!=null){ e.preventDefault(); submitAnswer(); }
+        else if(it.type==='short' && (e.metaKey||e.ctrlKey) && s.answerText.trim()){ e.preventDefault(); submitAnswer(); }
+      }
+    } else if(s.stage==='confidence'){
+      if(!inField && e.key==='1'){ s.confidence='low'; render(); }
+      else if(!inField && e.key==='2'){ s.confidence='medium'; render(); }
+      else if(!inField && e.key==='3'){ s.confidence='high'; render(); }
+      else if(e.key==='Enter' && s.confidence){ e.preventDefault(); afterConfidence(); }
+    } else if(s.stage==='selfmark'){
+      if(!inField && e.key==='1'){ s.selfMark='correct'; render(); }
+      else if(!inField && e.key==='2'){ s.selfMark='partial'; render(); }
+      else if(!inField && e.key==='3'){ s.selfMark='incorrect'; render(); }
+      else if(e.key==='Enter' && s.selfMark){ e.preventDefault(); commitAnswer(); }
+    } else if(s.stage==='feedback'){
+      if(e.key==='Enter'){ e.preventDefault(); nextQ(); }
+    }
+  }
+});
+try{ window.addEventListener('hashchange', applyHash); }catch(e){}
+
+/* ---------- safety net: never leave a blank/dead page ---------- */
+window.onerror=function(msg,src,line,col){
+  try{
+    var app=document.getElementById('app');
+    if(app && (!app.innerHTML || app.innerHTML.length<40)){
+      app.innerHTML='<div style="max-width:560px;margin:70px auto;padding:24px;font-family:-apple-system,sans-serif;text-align:center">'+
+        '<h2 style="margin-bottom:8px;font-size:20px">The app hit an error while starting</h2>'+
+        '<p style="color:#64748b;margin-bottom:14px;font-size:14px;line-height:1.5">Please reload. If you opened this inside a preview pane, open the file directly in a browser tab (right-click the file &rarr; Open With &rarr; your browser).</p>'+
+        '<pre style="text-align:left;background:#f1f5f9;border-radius:10px;padding:12px;font-size:12px;white-space:pre-wrap;color:#334155;margin-bottom:14px">'+String(msg)+(line?(' (line '+line+')'):'')+'</pre>'+
+        '<button onclick="location.reload()" style="background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer">Reload</button></div>';
+    }
+  }catch(_){}
+  return false;
+};
+
+/* ---------- init ---------- */
+(function init(){
+  try{ if(!loadState()) seedDemo(); }
+  catch(e){ try{ state.items=buildDemoItems(); state.settings=Object.assign({},DEFAULT_SETTINGS); }catch(_){} }
+  try{ applyHash(); }
+  catch(e){ state.view='landing'; try{ render(); }catch(_){} }
+})();
+</script>
+</body>
+</html>
